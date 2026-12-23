@@ -1,0 +1,124 @@
+import { useEffect } from 'react';
+import { X, Loader2, Inbox } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+import { statusClass, humanize } from '../lib/utils';
+
+export function Seo({ title, description, path = '' }) {
+  const full = title ? `${title} | RegisterNow` : 'RegisterNow | Company Registration, GST & Compliance Services';
+  return (
+    <Helmet>
+      <title>{full}</title>
+      {description && <meta name="description" content={description} />}
+      <meta property="og:title" content={full} />
+      {description && <meta property="og:description" content={description} />}
+      <link rel="canonical" href={`https://www.registernow.in${path}`} />
+    </Helmet>
+  );
+}
+
+export function StatusBadge({ status }) {
+  return <span className={`badge ${statusClass(status)}`}>{humanize(status)}</span>;
+}
+
+export function Spinner({ className = '' }) {
+  return <Loader2 className={`h-5 w-5 animate-spin ${className}`} />;
+}
+
+export function PageLoader() {
+  return (
+    <div className="flex min-h-[40vh] items-center justify-center text-brand-600">
+      <Spinner className="h-8 w-8" />
+    </div>
+  );
+}
+
+export function Empty({ title = 'Nothing here yet', text, action }) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+      <Inbox className="mb-3 h-10 w-10 text-slate-300" />
+      <p className="font-semibold text-slate-800">{title}</p>
+      {text && <p className="mt-1 max-w-sm text-sm text-slate-500">{text}</p>}
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
+}
+
+export function Modal({ open, onClose, title, children, size = 'max-w-lg' }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={onClose}>
+      <div className={`max-h-[92vh] w-full ${size} overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl`} onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-6 py-4">
+          <h3 className="text-lg font-bold">{title}</h3>
+          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close"><X className="h-5 w-5" /></button>
+        </div>
+        <div className="p-6">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function StatCard({ icon: Icon, label, value, hint, tone = 'brand' }) {
+  const tones = {
+    brand: 'bg-brand-50 text-brand-600',
+    green: 'bg-emerald-50 text-emerald-600',
+    amber: 'bg-amber-50 text-amber-600',
+    violet: 'bg-violet-50 text-violet-600',
+    red: 'bg-red-50 text-red-600',
+    cyan: 'bg-cyan-50 text-cyan-600',
+  };
+  return (
+    <div className="card flex items-start gap-4 p-5">
+      {Icon && <div className={`rounded-xl p-3 ${tones[tone]}`}><Icon className="h-5 w-5" /></div>}
+      <div className="min-w-0">
+        <p className="text-sm text-slate-500">{label}</p>
+        <p className="mt-0.5 text-2xl font-bold text-slate-900">{value}</p>
+        {hint && <p className="mt-0.5 text-xs text-slate-400">{hint}</p>}
+      </div>
+    </div>
+  );
+}
+
+export function Field({ label, children, className = '', required }) {
+  return (
+    <label className={`block ${className}`}>
+      <span className="label">{label}{required && <span className="text-red-500"> *</span>}</span>
+      {children}
+    </label>
+  );
+}
+
+export function PageHeader({ title, subtitle, actions }) {
+  return (
+    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 className="text-2xl font-bold">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+/** Simple horizontal bar list used in reports / dashboards. */
+export function BarList({ data, color = 'bg-brand-500' }) {
+  const max = Math.max(1, ...data.map((d) => Number(d.value)));
+  if (!data.length) return <p className="py-6 text-center text-sm text-slate-400">No data for this period.</p>;
+  return (
+    <ul className="space-y-3">
+      {data.map((d) => (
+        <li key={d.label}>
+          <div className="mb-1 flex justify-between text-sm"><span className="capitalize text-slate-600">{humanize(d.label)}</span><span className="font-semibold text-slate-900">{d.value}</span></div>
+          <div className="h-2 rounded-full bg-slate-100"><div className={`h-2 rounded-full ${color}`} style={{ width: `${(Number(d.value) / max) * 100}%` }} /></div>
+        </li>
+      ))}
+    </ul>
+  );
+}

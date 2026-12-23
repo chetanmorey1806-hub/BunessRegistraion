@@ -1,0 +1,122 @@
+import { useEffect, lazy, Suspense } from 'react';
+import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import WhatsAppButton from './components/WhatsAppButton';
+import MobileTabBar from './components/MobileTabBar';
+import { PageLoader } from './components/ui';
+import { RevealObserver, ScrollProgress } from './components/motion';
+import { useAuth } from './context/AuthContext';
+
+import Home from './pages/Home';
+import About from './pages/About';
+import Services from './pages/Services';
+import ServiceDetail from './pages/ServiceDetail';
+import ReferralPartner from './pages/ReferralPartner';
+import WhiteLabelPartner from './pages/WhiteLabelPartner';
+import PartnerRegister from './pages/PartnerRegister';
+import Contact from './pages/Contact';
+import Login from './pages/Login';
+import NotFound from './pages/NotFound';
+
+// Portal areas are lazy-loaded to keep the public website fast.
+const PartnerLayout = lazy(() => import('./pages/partner/PartnerLayout'));
+const PartnerDashboard = lazy(() => import('./pages/partner/PartnerDashboard'));
+const PartnerLeads = lazy(() => import('./pages/partner/Leads'));
+const PartnerCommissions = lazy(() => import('./pages/partner/Commissions'));
+const PartnerClients = lazy(() => import('./pages/partner/Clients'));
+const PartnerRequests = lazy(() => import('./pages/partner/Requests'));
+const PartnerRequestDetail = lazy(() => import('./pages/partner/RequestDetail'));
+const PartnerSupport = lazy(() => import('./pages/partner/Support'));
+const PartnerProfile = lazy(() => import('./pages/partner/Profile'));
+
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'));
+const AdminPartners = lazy(() => import('./pages/admin/Partners'));
+const AdminLeads = lazy(() => import('./pages/admin/Leads'));
+const AdminRequests = lazy(() => import('./pages/admin/Requests'));
+const AdminRequestDetail = lazy(() => import('./pages/admin/RequestDetail'));
+const AdminEnquiries = lazy(() => import('./pages/admin/Enquiries'));
+const AdminPartnerEnquiries = lazy(() => import('./pages/admin/PartnerEnquiries'));
+const AdminServices = lazy(() => import('./pages/admin/Services'));
+const AdminContent = lazy(() => import('./pages/admin/Content'));
+const AdminReports = lazy(() => import('./pages/admin/Reports'));
+const AdminSettings = lazy(() => import('./pages/admin/Settings'));
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
+
+function PublicLayout() {
+  const { pathname } = useLocation();
+  return (
+    <>
+      <ScrollProgress />
+      <RevealObserver />
+      <Navbar />
+      <main key={pathname} className="animate-fade-in"><Outlet /></main>
+      <div className="pb-tabbar bg-brand-950"><Footer /></div>
+      <WhatsAppButton />
+      <MobileTabBar />
+    </>
+  );
+}
+
+function RequireRole({ role, partnerType, children }) {
+  const { user } = useAuth();
+  if (!user || user.role !== role) return <Navigate to={`/${role}/login`} replace />;
+  if (partnerType && user.type !== partnerType) return <Navigate to="/partner" replace />;
+  return children;
+}
+
+export default function App() {
+  return (
+    <>
+      <ScrollToTop />
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/services" element={<Services />} />
+            <Route path="/services/:slug" element={<ServiceDetail />} />
+            <Route path="/referral-partner" element={<ReferralPartner />} />
+            <Route path="/white-label-partner" element={<WhiteLabelPartner />} />
+            <Route path="/partner/register" element={<PartnerRegister />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/partner/login" element={<Login role="partner" />} />
+            <Route path="/admin/login" element={<Login role="admin" />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+
+          <Route path="/partner" element={<RequireRole role="partner"><PartnerLayout /></RequireRole>}>
+            <Route index element={<PartnerDashboard />} />
+            <Route path="leads" element={<RequireRole role="partner" partnerType="referral"><PartnerLeads /></RequireRole>} />
+            <Route path="commissions" element={<RequireRole role="partner" partnerType="referral"><PartnerCommissions /></RequireRole>} />
+            <Route path="clients" element={<RequireRole role="partner" partnerType="whitelabel"><PartnerClients /></RequireRole>} />
+            <Route path="requests" element={<RequireRole role="partner" partnerType="whitelabel"><PartnerRequests /></RequireRole>} />
+            <Route path="requests/:id" element={<RequireRole role="partner" partnerType="whitelabel"><PartnerRequestDetail /></RequireRole>} />
+            <Route path="support" element={<PartnerSupport />} />
+            <Route path="profile" element={<PartnerProfile />} />
+          </Route>
+
+          <Route path="/admin" element={<RequireRole role="admin"><AdminLayout /></RequireRole>}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="partners" element={<AdminPartners />} />
+            <Route path="leads" element={<AdminLeads />} />
+            <Route path="requests" element={<AdminRequests />} />
+            <Route path="requests/:id" element={<AdminRequestDetail />} />
+            <Route path="enquiries" element={<AdminEnquiries />} />
+            <Route path="partner-enquiries" element={<AdminPartnerEnquiries />} />
+            <Route path="services" element={<AdminServices />} />
+            <Route path="content" element={<AdminContent />} />
+            <Route path="reports" element={<AdminReports />} />
+            <Route path="settings" element={<AdminSettings />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </>
+  );
+}
