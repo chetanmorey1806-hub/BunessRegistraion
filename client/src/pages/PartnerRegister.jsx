@@ -39,7 +39,7 @@ export default function PartnerRegister() {
       <Seo title="Partner Registration" description="Apply to become a RegisterNow Referral or White-Label partner." path="/partner/register" />
       <PageHero eyebrow="Partner Registration" title="Apply to become a RegisterNow partner" subtitle="Choose your partnership model and tell us a little about yourself." crumbs={[{ label: 'Partner Registration' }]} image="/images/slide-partners.jpg" />
 
-      <section className="section bg-slate-50">
+      <section className="section bg-soft">
         <div className="container-x grid max-w-6xl gap-8 lg:grid-cols-[1fr_320px]">
           <div className="min-w-0">
           {done ? (
@@ -114,7 +114,7 @@ export default function PartnerRegister() {
           )}
           </div>
           <aside className="hidden lg:block">
-            <div className="sticky top-28 overflow-hidden rounded-3xl bg-brand-950 text-white shadow-xl">
+            <div className="sticky top-28 overflow-hidden rounded-3xl bg-navy text-white shadow-xl">
               <div className="img-zoom h-72"><img src="/images/register-side.jpg" alt="RegisterNow partner" className="h-full w-full object-cover" loading="lazy" /></div>
               <div className="space-y-4 p-6">
                 <h3 className="text-lg font-bold text-white">Why partners love us</h3>

@@ -33,7 +33,7 @@ export default function Login({ role }) {
   return (
     <>
       <Seo title={isAdmin ? 'Admin Login' : 'Partner Login'} />
-      <section className="relative isolate flex min-h-[80vh] items-center overflow-hidden bg-brand-950 py-10 md:py-16">
+      <section className="relative isolate flex min-h-[80vh] items-center overflow-hidden bg-navy py-10 md:py-16">
         <img src="/images/login-side.jpg" alt="" className="absolute inset-0 -z-10 h-full w-full animate-kenburns object-cover opacity-40" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-br from-brand-950 via-brand-950/90 to-brand-900/70" />
         <div className="container-x grid max-w-5xl items-center gap-10 lg:grid-cols-2">

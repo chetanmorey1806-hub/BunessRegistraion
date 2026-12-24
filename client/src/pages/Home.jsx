@@ -180,7 +180,7 @@ export default function Home() {
       </section>
 
       {/* Services */}
-      <section className="section bg-slate-50">
+      <section className="section bg-soft">
         <div className="container-x">
           <div {...reveal()}><SectionHeading eyebrow="Our Services" title="Everything your business needs, under one roof" subtitle="From incorporation to annual compliance — choose a service and our experts take care of the rest." /></div>
           <div role="tablist" {...reveal(100, undefined, 'mb-8 flex flex-wrap justify-center gap-2')}>
@@ -203,7 +203,7 @@ export default function Home() {
 
       {/* Why us */}
       <section className="section">
-        <div className="container-x grid items-center gap-12 lg:grid-cols-2">
+        <div className="container-x grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
           <div {...reveal(0, 'left', 'relative')}>
             <div className="img-zoom rounded-3xl shadow-2xl shadow-brand-900/20">
               <img src="/images/consultation.jpg" alt="RegisterNow expert advising a client" className="aspect-[4/3] w-full object-cover" loading="lazy" />
@@ -231,7 +231,7 @@ export default function Home() {
       </section>
 
       {/* Process */}
-      <section className="section bg-slate-50">
+      <section className="section bg-soft">
         <div className="container-x">
           <div {...reveal()}><SectionHeading eyebrow="How it works" title="Simple 4-step process" /></div>
           <div className="relative">
@@ -313,7 +313,7 @@ export default function Home() {
       </section>
 
       {/* Testimonials */}
-      <section className="section bg-slate-50">
+      <section className="section bg-soft">
         <div className="container-x">
           <div {...reveal()}><SectionHeading eyebrow="Testimonials" title="What our clients & partners say" /></div>
           <div {...reveal(100)}><TestimonialSlider items={TESTIMONIALS} /></div>

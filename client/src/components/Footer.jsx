@@ -6,7 +6,7 @@ import Logo from './Logo';
 export default function Footer() {
   const { content, services } = useSite();
   return (
-    <footer className="bg-brand-950 text-brand-100">
+    <footer className="gold-line bg-navy text-brand-100">
       <div className="container-x grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo light />

@@ -106,7 +106,7 @@ export default function Navbar() {
 
   return (
     <header className={`sticky top-0 z-40 bg-white/90 backdrop-blur transition-shadow ${scrolled ? 'shadow-md shadow-slate-900/5' : ''}`}>
-      <div className="hidden bg-brand-950 text-xs text-brand-100 md:block">
+      <div className="hidden bg-navy text-xs text-brand-100 md:block">
         <div className="container-x flex h-9 items-center justify-between">
           <span>{content.office_hours}</span>
           <div className="flex items-center gap-5">

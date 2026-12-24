@@ -35,7 +35,7 @@ export default function PartnerProgram({ seo, hero, benefits, steps, whoFor, faq
       </section>
 
       {showcase && (
-        <section className="section bg-slate-50">
+        <section className="section bg-soft">
           <div className="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <div {...reveal(0, 'left', 'relative')}>
               <div className="img-zoom rounded-3xl shadow-2xl shadow-brand-900/20">
@@ -61,7 +61,7 @@ export default function PartnerProgram({ seo, hero, benefits, steps, whoFor, faq
 
       {highlight}
 
-      <section className="section bg-slate-50">
+      <section className="section bg-soft">
         <div className="container-x">
           <SectionHeading eyebrow="How it works" title="Start in four simple steps" />
           <ol className="snap-row sm:grid-cols-2 md:grid-cols-4">

@@ -25,7 +25,7 @@ export default function Services() {
       <Seo title="Our Services" description="Company registration, LLP, GST registration & returns, income tax, TDS, ROC compliance, trademark, FSSAI, IEC and more — all online with RegisterNow." path="/services" />
       <PageHero eyebrow="Services" title="Business registration, taxation & compliance services" subtitle="Choose from our full range of professional services, delivered online by qualified experts." crumbs={[{ label: 'Services' }]} image="/images/services-hero.jpg" />
 
-      <section className="section bg-slate-50">
+      <section className="section bg-soft">
         <div className="container-x">
           <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
@@ -47,7 +47,7 @@ export default function Services() {
       </section>
 
       {/* Help banner */}
-      <section className="pb-12 md:pb-24 bg-slate-50">
+      <section className="bg-soft pb-12 md:pb-24">
         <div className="container-x">
           <div {...reveal(0, 'zoom', 'relative isolate overflow-hidden rounded-3xl px-6 py-12 text-white sm:px-10 md:py-16')}>
             <img src="/images/banner-professional.jpg" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" loading="lazy" />

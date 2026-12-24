@@ -43,12 +43,12 @@ export default function DashboardLayout({ nav, title, loginPath }) {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-brand-950 lg:block">{sidebar}</aside>
+    <div className="bg-portal min-h-screen">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-navy lg:block">{sidebar}</aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 animate-fade-in bg-slate-900/50 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <aside className="animate-drawer-left relative h-full w-72 bg-brand-950 shadow-2xl">{sidebar}</aside>
+          <aside className="animate-drawer-left relative h-full w-72 bg-navy shadow-2xl">{sidebar}</aside>
         </div>
       )}
 
@@ -78,8 +78,8 @@ export default function DashboardLayout({ nav, title, loginPath }) {
           <button className="rounded-lg p-2 text-slate-600 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
           <div className="hidden text-sm text-slate-500 lg:block">{title}</div>
           <div className="flex items-center gap-3">
-            <div className="text-right">
-              <p className="text-sm font-semibold text-slate-900">{user?.name}</p>
+            <div className="min-w-0 text-right">
+              <p className="max-w-[45vw] truncate text-sm font-semibold text-slate-900 sm:max-w-none">{user?.name}</p>
               <p className="text-xs text-slate-500">{user?.role === 'partner' ? (user.type === 'referral' ? 'Referral Partner' : 'White-Label Partner') : 'Administrator'}</p>
             </div>
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">

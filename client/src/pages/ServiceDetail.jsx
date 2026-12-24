@@ -95,7 +95,7 @@ export default function ServiceDetail() {
       </section>
 
       {related.length > 0 && (
-        <section className="section bg-slate-50">
+        <section className="section bg-soft">
           <div className="container-x">
             <h2 className="mb-8 text-2xl font-bold">Related services</h2>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{related.map((s) => <ServiceCard key={s.slug} service={s} />)}</div>

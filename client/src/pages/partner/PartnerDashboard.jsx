@@ -33,7 +33,7 @@ export default function PartnerDashboard() {
             </table></div>
           ) : <Empty title="No leads yet" text="Submit your first referral and start earning commission." action={<Link to="/partner/leads?new=1" className="btn-primary">Submit lead</Link>} />}
         </div>
-        <div className="mt-8 rounded-2xl bg-brand-950 p-6 text-white">
+        <div className="gold-line mt-8 overflow-hidden rounded-2xl bg-navy p-6 text-white">
           <IndianRupee className="mb-2 h-6 w-6 text-accent-400" />
           <h3 className="font-bold text-white">Total commission earned: {inr(data.commission.total)}</h3>
           <p className="mt-1 text-sm text-brand-200">Make sure your bank / UPI details are updated in your profile to receive payouts.</p>

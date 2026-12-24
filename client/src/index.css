@@ -3,28 +3,29 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand-50: #eff4ff;
-  --color-brand-100: #dbe6fe;
-  --color-brand-200: #bfd3fe;
-  --color-brand-300: #93b4fd;
-  --color-brand-400: #608bfa;
-  --color-brand-500: #3b65f6;
-  --color-brand-600: #2547eb;
-  --color-brand-700: #1d35d8;
-  --color-brand-800: #1e2daf;
-  --color-brand-900: #1e2b8a;
-  --color-brand-950: #171c54;
+  /* Professional palette: sapphire blue + deep navy, refined gold accent */
+  --color-brand-50: #eef4fc;
+  --color-brand-100: #d9e6f8;
+  --color-brand-200: #b9d0f2;
+  --color-brand-300: #8cb2e8;
+  --color-brand-400: #5a8ddb;
+  --color-brand-500: #346dcc;
+  --color-brand-600: #1f56b8;
+  --color-brand-700: #1a4596;
+  --color-brand-800: #183a7a;
+  --color-brand-900: #142f63;
+  --color-brand-950: #0a1a3a;
 
-  --color-accent-400: #fbbf24;
-  --color-accent-500: #f59e0b;
-  --color-accent-600: #d97706;
+  --color-accent-400: #f3c34d;
+  --color-accent-500: #e3a923;
+  --color-accent-600: #c08a12;
 }
 
 html { scroll-behavior: smooth; }
 @layer base {
   /* clip (not hidden) so sticky headers keep working; stops sideways wobble on phones */
   html, body { overflow-x: clip; }
-  body { @apply bg-white text-slate-700 antialiased; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-[#fbfcfe] text-slate-700 antialiased; -webkit-tap-highlight-color: transparent; }
   h1, h2, h3, h4 { @apply text-slate-900; }
 }
 
@@ -58,8 +59,8 @@ html { scroll-behavior: smooth; }
 
 .hero-grid {
   background-image:
-    radial-gradient(circle at 20% 10%, rgb(59 101 246 / 0.35), transparent 40%),
-    radial-gradient(circle at 90% 60%, rgb(245 158 11 / 0.18), transparent 35%),
+    radial-gradient(circle at 20% 10%, rgb(52 109 204 / 0.35), transparent 40%),
+    radial-gradient(circle at 90% 60%, rgb(227 169 35 / 0.16), transparent 35%),
     linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
   background-size: auto, auto, 40px 40px, 40px 40px;
@@ -197,3 +198,118 @@ html { scroll-behavior: smooth; }
 .animate-nudge { animation: nudge 1.4s ease-in-out infinite; }
 @keyframes drawer-left { from { transform: translateX(-100%); } to { transform: none; } }
 .animate-drawer-left { animation: drawer-left 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ===================== Tables → cards on phones & tablets ===================== */
+@media (max-width: 1023.98px) {
+  .table-wrap { overflow: visible; border: 0; background: transparent; border-radius: 0; }
+  .table { min-width: 0; width: 100%; }
+  .table, .table tbody, .table tr, .table td { display: block; }
+  .table > :not(:last-child) { border: 0; }
+  .table thead { display: none; }
+  .table tbody tr {
+    position: relative; margin-bottom: 0.875rem; padding: 0.5rem 0;
+    border: 1px solid var(--color-slate-200); border-radius: 1rem; background: #fff;
+    box-shadow: 0 4px 14px -6px rgb(15 23 42 / 0.12);
+    animation: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .table tbody tr:hover { background: #fff; }
+  .table td {
+    position: relative; min-height: 2.25rem; padding: 0.45rem 1rem 0.45rem 42%;
+    text-align: right; white-space: normal !important; max-width: none !important; word-break: break-word;
+  }
+  .table td::before {
+    content: attr(data-label); position: absolute; left: 1rem; top: 0.55rem; width: 38%;
+    text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--color-slate-400);
+  }
+  /* First column = the card's title */
+  .table td:first-child { padding: 0.5rem 1rem 0.6rem; margin-bottom: 0.25rem; text-align: left; border-bottom: 1px dashed var(--color-slate-200); font-size: 0.95rem; }
+  .table td:first-child::before { display: none; }
+  /* Action buttons / cells without a heading */
+  .table td[data-label=""] { padding-left: 1rem; }
+  .table td[data-label=""]::before { display: none; }
+  .table td > p, .table td > span, .table td > a, .table td > button, .table td > select { max-width: 100%; }
+  .table td .flex { justify-content: flex-end; }
+  .table td:first-child .flex { justify-content: flex-start; }
+}
+/* Tablets: two cards per row */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .table tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem; align-items: start; }
+  .table tbody tr { margin-bottom: 0; }
+  .table tbody tr:only-child, .table tbody tr:has(td[colspan]) { grid-column: 1 / -1; }
+}
+
+/* ===================== Professional backgrounds ===================== */
+/* Soft light section: cool grey-blue with dot texture and slowly drifting glows */
+.bg-soft {
+  position: relative; isolation: isolate; overflow-x: clip;
+  background-color: #f3f6fb;
+  background-image: radial-gradient(rgb(20 47 99 / 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.bg-soft::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40rem 22rem at 8% 12%, rgb(52 109 204 / 0.10), transparent 65%),
+    radial-gradient(36rem 22rem at 92% 88%, rgb(227 169 35 / 0.09), transparent 65%);
+  animation: aurora 16s ease-in-out infinite alternate;
+}
+.bg-soft::after { /* hairline at top so sections separate cleanly */
+  content: ""; position: absolute; inset: 0 0 auto; height: 1px; z-index: -1;
+  background: linear-gradient(90deg, transparent, rgb(20 47 99 / 0.12), transparent);
+}
+@keyframes aurora {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, 4%, 0) scale(1.06); }
+  100% { transform: translate3d(-3%, -2%, 0) scale(1); }
+}
+
+/* Deep navy surface for footer, sidebars and dark panels */
+.bg-navy {
+  background-color: #0a1a3a;
+  background-image:
+    radial-gradient(50rem 25rem at 15% 0%, rgb(52 109 204 / 0.22), transparent 60%),
+    radial-gradient(40rem 20rem at 100% 100%, rgb(227 169 35 / 0.08), transparent 60%),
+    linear-gradient(180deg, #0c1e44 0%, #08152f 100%);
+}
+/* Gold line that slides across (footer top, panels) */
+.gold-line { position: relative; }
+.gold-line::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--color-accent-500), var(--color-brand-400), transparent);
+  background-size: 200% 100%; animation: gradient-x 6s ease infinite;
+}
+
+/* Portal background */
+.bg-portal {
+  background-color: #f3f6fb;
+  background-image:
+    radial-gradient(48rem 24rem at 100% 0%, rgb(52 109 204 / 0.08), transparent 60%),
+    radial-gradient(rgb(20 47 99 / 0.05) 1px, transparent 1px);
+  background-size: auto, 24px 24px;
+}
+
+/* Section heading flourish: animated underline bar */
+.heading-bar { display: block; height: 4px; width: 3.5rem; border-radius: 9999px; margin-top: 1rem;
+  background: linear-gradient(90deg, var(--color-brand-600), var(--color-accent-500), var(--color-brand-600));
+  background-size: 200% 100%; animation: gradient-x 4s ease infinite; transform-origin: left; }
+.heading-bar.center { margin-left: auto; margin-right: auto; transform-origin: center; }
+.reveal .heading-bar, .reveal.heading-bar { transition: width 0.9s 0.25s cubic-bezier(0.22, 1, 0.36, 1); width: 0; }
+.reveal.is-visible .heading-bar, .reveal.is-visible.heading-bar { width: 3.5rem; }
+
+/* Glassy cards on soft backgrounds */
+.bg-soft .card { background-color: rgb(255 255 255 / 0.88); backdrop-filter: blur(6px); }
+
+/* Phones: a bit more flair, a bit less motion cost */
+@media (max-width: 767.98px) {
+  .bg-soft { background-size: 18px 18px; }
+  .bg-soft::before { animation-duration: 22s; }
+  .card { border-radius: 1.25rem; }
+  .section h2 { letter-spacing: -0.015em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-soft::before, .gold-line::before, .heading-bar { animation: none; }
+}
+.bg-soft + .bg-soft::after { display: none; }
+/* Grid children must never force the layout wider than the screen (swipe rows inside grids) */
+@layer base { .grid > * { min-width: 0; } }

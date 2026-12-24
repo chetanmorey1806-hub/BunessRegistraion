@@ -71,7 +71,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section bg-slate-50">
+      <section className="section bg-soft">
         <div className="container-x">
           <div className="snap-row md:grid-cols-3">
           {VALUES.map(({ icon: Icon, title, text }, i) => (

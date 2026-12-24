@@ -4,6 +4,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 import MobileTabBar from './components/MobileTabBar';
+import ResponsiveTables from './components/ResponsiveTables';
 import { PageLoader } from './components/ui';
 import { RevealObserver, ScrollProgress } from './components/motion';
 import { useAuth } from './context/AuthContext';
@@ -57,7 +58,7 @@ function PublicLayout() {
       <RevealObserver />
       <Navbar />
       <main key={pathname} className="animate-fade-in"><Outlet /></main>
-      <div className="pb-tabbar bg-brand-950"><Footer /></div>
+      <div className="pb-tabbar bg-[#08152f]"><Footer /></div>
       <WhatsAppButton />
       <MobileTabBar />
     </>
@@ -75,6 +76,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <ResponsiveTables />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route element={<PublicLayout />}>

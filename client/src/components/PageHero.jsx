@@ -33,10 +33,16 @@ export default function PageHero({ eyebrow, title, subtitle, crumbs = [], childr
 
 export function SectionHeading({ eyebrow, title, subtitle, center = true }) {
   return (
-    <div className={`mb-12 ${center ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}`}>
-      {eyebrow && <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-brand-600">{eyebrow}</p>}
-      <h2 className="text-3xl font-extrabold leading-tight md:text-4xl">{title}</h2>
-      {subtitle && <p className="mt-4 text-slate-500">{subtitle}</p>}
+    <div className={`reveal mb-10 md:mb-12 ${center ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}`}>
+      {eyebrow && (
+        <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/80 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-700 shadow-sm backdrop-blur sm:text-xs">
+          <span className="relative flex h-1.5 w-1.5"><span className="absolute inset-0 animate-ping rounded-full bg-accent-500 opacity-70" /><span className="relative h-1.5 w-1.5 rounded-full bg-accent-500" /></span>
+          {eyebrow}
+        </p>
+      )}
+      <h2 className="text-[1.7rem] font-extrabold leading-tight tracking-tight sm:text-3xl md:text-4xl">{title}</h2>
+      <span className={`heading-bar ${center ? 'center' : ''}`} aria-hidden="true" />
+      {subtitle && <p className="mt-4 text-[0.95rem] leading-relaxed text-slate-500 md:text-base">{subtitle}</p>}
     </div>
   );
 }
