@@ -52,8 +52,7 @@ function MobileDrawer({ onClose, content }) {
           <div className="absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-950/70 to-brand-900/30" />
           <button onClick={onClose} aria-label="Close menu" className="absolute right-4 top-4 rounded-full bg-white/15 p-2 text-white backdrop-blur transition hover:rotate-90 hover:bg-white/25"><X className="h-5 w-5" /></button>
           <div className="absolute inset-x-5 bottom-4">
-            <Logo light />
-            <p className="mt-2 text-xs text-brand-100">Registration · Taxation · Compliance</p>
+            <Logo light className="h-11" />
           </div>
         </div>
 
@@ -116,7 +115,7 @@ export default function Navbar() {
         </div>
       </div>
       <nav className="container-x flex h-16 items-center justify-between md:h-20" aria-label="Main">
-        <Link to="/" aria-label="RegisterNow home"><Logo /></Link>
+        <Link to="/" aria-label="RegisterNow home" className="animate-fade-in"><Logo className="h-9 sm:h-10 md:h-12" /></Link>
 
         <ul className="hidden items-center gap-1 lg:flex">
           {links.map((l) =>

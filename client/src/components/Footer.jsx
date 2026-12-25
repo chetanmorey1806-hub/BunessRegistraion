@@ -9,7 +9,7 @@ export default function Footer() {
     <footer className="gold-line bg-navy text-brand-100">
       <div className="container-x grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <Logo light />
+          <Logo light className="h-12" />
           <p className="mt-4 text-sm leading-relaxed text-brand-200">
             Your trusted partner for business registration, taxation and compliance across India.
           </p>

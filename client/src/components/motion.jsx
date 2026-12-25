@@ -91,9 +91,19 @@ export function ScrollProgress() {
 }
 
 /** Soft, slowly moving colour blobs for dark hero backgrounds. */
+/** Small glowing dots that drift upwards (used in dark hero areas) */
+const SPARKS = Array.from({ length: 16 }, (_, i) => ({
+  left: `${(i * 37) % 100}%`, '--s': `${2 + (i % 4)}px`, '--d': `${9 + (i % 5) * 2.5}s`,
+  '--dl': `${-((i * 1.7) % 12)}s`, '--x': `${((i % 7) - 3) * 14}px`,
+}));
+export function Particles() {
+  return <div className="particles" aria-hidden="true">{SPARKS.map((st, i) => <i key={i} style={st} />)}</div>;
+}
+
 export function Blobs() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <Particles />
       <div className="absolute -left-24 -top-24 h-96 w-96 animate-blob rounded-full bg-brand-500/30 blur-3xl" />
       <div className="absolute -right-20 top-1/3 h-80 w-80 animate-blob rounded-full bg-accent-500/20 blur-3xl [animation-delay:-5s]" />
       <div className="absolute -bottom-32 left-1/3 h-96 w-96 animate-blob rounded-full bg-violet-500/20 blur-3xl [animation-delay:-9s]" />

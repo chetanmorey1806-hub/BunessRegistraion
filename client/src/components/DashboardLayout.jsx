@@ -19,7 +19,7 @@ export default function DashboardLayout({ nav, title, loginPath }) {
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
-        <Link to="/"><Logo light /></Link>
+        <Link to="/"><Logo light className="h-9" /></Link>
         <button className="text-brand-200 lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X className="h-5 w-5" /></button>
       </div>
       <p className="px-5 pt-5 text-[11px] font-semibold uppercase tracking-widest text-brand-300">{title}</p>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Quote, Star, ArrowRight } from 'lucide-react';
+import { Particles } from './motion';
 
 /** Shared slider logic: autoplay, pause on hover, keyboard arrows, touch swipe. */
 export function useSlider(count, interval = 6000) {
@@ -65,6 +66,7 @@ export function HeroSlider({ slides, aside, interval = 6500 }) {
       ))}
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-950/95 via-brand-950/75 to-brand-950/30" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/80 via-transparent to-transparent" />
+      <div className="absolute inset-0 -z-10"><Particles /></div>
 
       <div className="container-x grid min-h-[640px] items-center gap-12 py-16 md:py-20 lg:grid-cols-[1.15fr_1fr]">
         <div className="relative">

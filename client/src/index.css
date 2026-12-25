@@ -313,3 +313,61 @@ html { scroll-behavior: smooth; }
 .bg-soft + .bg-soft::after { display: none; }
 /* Grid children must never force the layout wider than the screen (swipe rows inside grids) */
 @layer base { .grid > * { min-width: 0; } }
+
+/* ===================== Logo + extra flair ===================== */
+/* Light sweep across the logo (masked to the logo's own shape) */
+.logo-shine::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.9) 50%, transparent 62%);
+  background-size: 250% 100%; background-position: 130% 0;
+  -webkit-mask: var(--logo) center / 100% 100% no-repeat; mask: var(--logo) center / 100% 100% no-repeat;
+  animation: logo-shine 6s 2.4s ease-in-out infinite;
+}
+@keyframes logo-shine { 0% { background-position: 130% 0; } 22%, 100% { background-position: -30% 0; } }
+
+/* Buttons: light sweep on hover + soft press */
+.btn-primary, .btn-accent { position: relative; overflow: hidden; isolation: isolate; }
+.btn-primary::after, .btn-accent::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+  transform: translateX(-120%); transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-primary:hover::after, .btn-accent:hover::after { transform: translateX(120%); }
+.btn-primary:hover, .btn-accent:hover { transform: translateY(-2px); }
+.btn:active { transform: scale(0.97); }
+
+/* Cards: glowing gradient border on hover */
+.card-hover { position: relative; }
+.card-hover::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; z-index: 1; pointer-events: none;
+  background: linear-gradient(135deg, var(--color-brand-500), var(--color-accent-500), var(--color-brand-500));
+  background-size: 200% 200%; animation: gradient-x 4s ease infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity 0.35s;
+}
+.card-hover:hover::before { opacity: 1; }
+
+/* Rising sparkles in dark hero sections */
+.particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.particles i {
+  position: absolute; bottom: -10px; width: var(--s, 4px); height: var(--s, 4px); border-radius: 9999px;
+  background: rgb(255 255 255 / 0.7); box-shadow: 0 0 8px rgb(147 180 253 / 0.9);
+  animation: rise var(--d, 12s) linear var(--dl, 0s) infinite;
+}
+.particles i:nth-child(3n) { background: rgb(243 195 77 / 0.85); box-shadow: 0 0 8px rgb(243 195 77 / 0.9); }
+@keyframes rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate3d(var(--x, 20px), -110vh, 0); opacity: 0; }
+}
+
+/* Gentle tap feedback on phones */
+@media (hover: none) {
+  .card-hover:active { transform: scale(0.985); }
+  .card-hover:active::before { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-shine::after, .particles, .card-hover::before { animation: none; }
+  .particles { display: none; }
+}

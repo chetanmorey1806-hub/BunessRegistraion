@@ -3,8 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#1e3a8a" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon-192.png" />
+    <link rel="preload" as="image" href="/images/logo.png" />
+    <meta name="theme-color" content="#0a1a3a" />
     <title>RegisterNow | Company Registration, GST & Compliance Services</title>
     <meta name="description" content="RegisterNow helps startups and MSMEs with company registration, GST, income tax and compliance services. Join our Referral and White-Label Partner programs." />
     <meta property="og:type" content="website" />
@@ -24,8 +26,68 @@
         "url": "https://www.registernow.in"
       }
     </script>
+    <style>
+      /* ===== Opening logo screen (shown ~2s on every open, before the app loads) ===== */
+      #splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden;
+        background: radial-gradient(40rem 26rem at 50% 42%, #eaf1fc 0%, #f7f9fd 55%, #ffffff 100%);
+        transition: opacity .55s ease, visibility .55s, transform .55s cubic-bezier(.22,1,.36,1); }
+      #splash::before { content: ""; position: absolute; inset: 0;
+        background-image: radial-gradient(rgb(20 47 99 / .08) 1px, transparent 1px); background-size: 22px 22px;
+        -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0, transparent 70%); mask-image: radial-gradient(circle at 50% 45%, #000 0, transparent 70%); }
+      #splash.hide { opacity: 0; visibility: hidden; transform: scale(1.04); }
+      .sp-wrap { position: relative; display: flex; flex-direction: column; align-items: center; width: min(78vw, 460px); }
+      .sp-ring { position: absolute; left: 50%; top: 44%; width: 150%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+        background: radial-gradient(circle, rgb(52 109 204 / .16), transparent 62%); animation: sp-pulse 2s ease-in-out infinite; }
+      .sp-logo { position: relative; width: 100%; animation: sp-wipe .95s .1s cubic-bezier(.65,0,.35,1) both, sp-float 3s 1.1s ease-in-out infinite; }
+      .sp-logo img { display: block; width: 100%; height: auto; }
+      .sp-logo::after { content: ""; position: absolute; inset: 0;
+        background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .95) 50%, transparent 65%); background-size: 250% 100%;
+        -webkit-mask: url(/images/logo.png) center / 100% 100% no-repeat; mask: url(/images/logo.png) center / 100% 100% no-repeat;
+        animation: sp-shine 1.1s 1s ease-in-out both; }
+      .sp-bar { margin-top: 30px; width: 58%; height: 4px; border-radius: 9px; background: rgb(20 47 99 / .1); overflow: hidden; animation: sp-in .5s .5s both; }
+      .sp-bar i { display: block; height: 100%; width: 100%; border-radius: inherit; transform-origin: left;
+        background: linear-gradient(90deg, #1f56b8, #e3a923, #1f56b8); background-size: 200% 100%;
+        animation: sp-fill 1.6s .4s cubic-bezier(.4,0,.2,1) both, sp-flow 1.2s linear infinite; }
+      @keyframes sp-wipe { from { clip-path: inset(0 100% 0 0); opacity: 0; transform: translateY(8px) scale(.96); } 30% { opacity: 1; } to { clip-path: inset(0 0 0 0); opacity: 1; transform: none; } }
+      @keyframes sp-float { 50% { transform: translateY(-5px); } }
+      @keyframes sp-shine { from { background-position: 120% 0; } to { background-position: -30% 0; } }
+      @keyframes sp-pulse { 0%, 100% { scale: .85; opacity: .7; } 50% { scale: 1.05; opacity: 1; } }
+      @keyframes sp-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      @keyframes sp-flow { to { background-position: -200% 0; } }
+      @keyframes sp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { #splash *, #splash *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="Loading RegisterNow">
+      <div class="sp-wrap">
+        <div class="sp-ring"></div>
+        <div class="sp-logo"><img src="/images/logo.png" alt="RegisterNow — Start. Register. Grow." width="720" height="165" /></div>
+        <div class="sp-bar"><i></i></div>
+      </div>
+    </div>
+    <script>
+      // Show the logo for 2 seconds when the website opens, then fade it away.
+      // Skipped inside the logged-in admin / partner portals so refreshing there stays fast.
+      (function () {
+        var el = document.getElementById('splash');
+        var p = location.pathname;
+        var portal = /^\/(admin|partner)(\/|$)/.test(p) && !/^\/partner\/(login|register)/.test(p);
+        if (portal) { el.remove(); return; }
+        document.documentElement.style.overflow = 'hidden';
+        function done() {
+          el.classList.add('hide');
+          document.documentElement.style.overflow = '';
+          setTimeout(function () { el.remove(); }, 600);
+        }
+        // After 2s, wait until the page has actually drawn (max 6s) so there is never a blank flash.
+        (function check() {
+          var t = performance.now();
+          if (t >= 2000 && ((document.getElementById('root') || {}).childElementCount > 0 || t > 6000)) done();
+          else setTimeout(check, t < 2000 ? 2000 - t : 100);
+        })();
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
