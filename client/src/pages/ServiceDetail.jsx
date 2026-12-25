@@ -84,7 +84,7 @@ export default function ServiceDetail() {
           </div>
 
           <aside className="lg:sticky lg:top-28 lg:self-start">
-            <div className="card animate-fade-up p-6 shadow-lg [animation-delay:250ms]">
+            <div className="card form-card animate-fade-up p-6 shadow-lg [animation-delay:250ms]">
               <EnquiryForm source="service" defaultService={service.title} compact title="Get started today" />
               <a href={whatsappLink(content.whatsapp, `Hi, I'm interested in ${service.title}.`)} target="_blank" rel="noreferrer" className="btn mt-3 w-full bg-[#25D366] text-white hover:bg-[#1fb757]">
                 <MessageCircle className="h-4 w-4" /> Ask on WhatsApp

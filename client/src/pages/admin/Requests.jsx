@@ -4,6 +4,7 @@ import { Paperclip } from 'lucide-react';
 import { useFetch } from '../../lib/useFetch';
 import { PageHeader, PageLoader, Empty, StatusBadge } from '../../components/ui';
 import Filters from '../../components/Filters';
+import WhatsAppSend from '../../components/WhatsAppSend';
 import { WL_STATUSES, fmtDate, downloadCSV } from '../../lib/utils';
 
 export default function Requests() {
@@ -26,7 +27,7 @@ export default function Requests() {
       />
       {loading ? <PageLoader /> : data.length ? (
         <div className="table-wrap"><table className="table">
-          <thead><tr><th>Order #</th><th>Service</th><th>Partner</th><th>Client</th><th>Priority</th><th>Status</th><th>Docs</th><th>Created</th></tr></thead>
+          <thead><tr><th>Order #</th><th>Service</th><th>Partner</th><th>Client</th><th>Priority</th><th>Status</th><th>Docs</th><th>Created</th><th /></tr></thead>
           <tbody>{data.map((r) => (
             <tr key={r.id} className="cursor-pointer" onClick={() => navigate(`/admin/requests/${r.id}`)}>
               <td><Link to={`/admin/requests/${r.id}`} className="font-semibold text-brand-600">{r.order_no}</Link></td>
@@ -37,6 +38,11 @@ export default function Requests() {
               <td><StatusBadge status={r.status} /></td>
               <td><span className="flex items-center gap-1 text-slate-500"><Paperclip className="h-3.5 w-3.5" />{r.documents}</span></td>
               <td className="whitespace-nowrap">{fmtDate(r.created_at)}</td>
+              <td className="text-right" onClick={(e) => e.stopPropagation()}>
+                <WhatsAppSend to={r.partner_phone} name={r.partner_name} partyType="wl_order" partyId={r.id} refNo={r.order_no}
+                  purpose={r.status === 'documents_pending' ? 'documents_pending' : 'order_update'}
+                  vars={{ order_no: r.order_no, customer: r.client_name || 'your client', service: r.service, status: String(r.status).replace(/_/g, ' ') }} />
+              </td>
             </tr>
           ))}</tbody>
         </table></div>

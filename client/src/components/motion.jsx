@@ -55,7 +55,7 @@ export function CountUp({ value, duration = 1600 }) {
   }, [target, duration]);
 
   if (target == null) return <span>{value}</span>;
-  return <span ref={ref}>{match[1]}{n.toLocaleString('en-IN')}{match[3]}</span>;
+  return <span ref={ref} className="notranslate" translate="no">{match[1]}{n.toLocaleString('en-IN')}{match[3]}</span>;
 }
 
 /** Cycles through words with a flip-in animation. */

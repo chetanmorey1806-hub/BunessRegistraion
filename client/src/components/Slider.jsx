@@ -70,8 +70,11 @@ export function HeroSlider({ slides, aside, interval = 6500 }) {
 
       <div className="container-x grid min-h-[640px] items-center gap-12 py-16 md:py-20 lg:grid-cols-[1.15fr_1fr]">
         <div className="relative">
-          {slides.map((s, i) => i === index && (
-            <div key={i} className="stagger" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
+          {/* All slides stay in the page (stacked); only the active one is shown.
+              This keeps the height steady and lets page translation handle every slide once. */}
+          <div className="grid">
+          {slides.map((s, i) => (
+            <div key={i} className={`[grid-area:1/1] ${i === index ? 'stagger' : 'pointer-events-none invisible opacity-0'}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} aria-hidden={i !== index} inert={i !== index ? '' : undefined}>
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-400 backdrop-blur">
                 {s.icon && <s.icon className="h-3.5 w-3.5" />} {s.eyebrow}
               </span>
@@ -88,6 +91,7 @@ export function HeroSlider({ slides, aside, interval = 6500 }) {
               </div>
             </div>
           ))}
+          </div>
 
           {/* Controls */}
           <div className="mt-10 flex items-center gap-4">
@@ -104,7 +108,7 @@ export function HeroSlider({ slides, aside, interval = 6500 }) {
               ))}
             </div>
             <Arrow dir="next" onClick={next} className="border-white/25 bg-white/5 text-white backdrop-blur hover:bg-white hover:text-brand-900" />
-            <span className="ml-1 font-mono text-sm text-brand-200">{String(index + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}</span>
+            <span className="ml-1 font-mono text-sm text-brand-200 notranslate" translate="no">{String(index + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}</span>
           </div>
         </div>
 

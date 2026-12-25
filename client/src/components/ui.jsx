@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { X, Loader2, Inbox } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { useEffect, useState } from 'react';
+import { X, Loader2, Inbox, Eye, EyeOff } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { statusClass, humanize } from '../lib/utils';
 
@@ -52,7 +53,7 @@ export function Modal({ open, onClose, title, children, size = 'max-w-lg' }) {
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={onClose}>
       <div className={`max-h-[92vh] w-full ${size} overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl`} onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-6 py-4">
@@ -61,7 +62,8 @@ export function Modal({ open, onClose, title, children, size = 'max-w-lg' }) {
         </div>
         <div className="p-6">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -86,12 +88,46 @@ export function StatCard({ icon: Icon, label, value, hint, tone = 'brand' }) {
   );
 }
 
-export function Field({ label, children, className = '', required }) {
+/** Label + control. Pass `icon` (a lucide icon) to show it inside the input. */
+export function Field({ label, children, className = '', required, icon, hint }) {
   return (
-    <label className={`block ${className}`}>
+    <label className={`field field-in block ${className}`}>
       <span className="label">{label}{required && <span className="text-red-500"> *</span>}</span>
-      {children}
+      {icon ? <InputIcon icon={icon}>{children}</InputIcon> : children}
+      {hint && <span className="mt-1 block text-xs text-slate-400">{hint}</span>}
     </label>
+  );
+}
+
+/** Puts an icon inside the left edge of an input / select / textarea. */
+export function InputIcon({ icon: Icon, children, top = false, className = '' }) {
+  return (
+    <div className={`has-icon ${top ? 'top' : ''} ${className}`}>
+      <Icon className="field-icon" aria-hidden="true" />
+      {children}
+    </div>
+  );
+}
+
+/** Password input with a show / hide button. */
+export function PasswordInput({ className = '', ...props }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <input {...props} type={show ? 'text' : 'password'} className={`input pr-11 ${className}`} />
+      <button type="button" onClick={() => setShow((v) => !v)} className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-brand-600" aria-label={show ? 'Hide password' : 'Show password'} tabIndex={-1}>
+        {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
+    </div>
+  );
+}
+
+/** Animated "done" tick used after a form is sent. */
+export function SuccessTick({ className = 'h-16 w-16' }) {
+  return (
+    <span className={`animate-pop-in mx-auto flex items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-500/40 ${className}`}>
+      <svg viewBox="0 0 24 24" className="success-check h-1/2 w-1/2" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+    </span>
   );
 }
 

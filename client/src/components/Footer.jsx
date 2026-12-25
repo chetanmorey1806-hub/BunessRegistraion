@@ -36,6 +36,10 @@ export default function Footer() {
             <li><Link to="/services" className="hover:text-white">All Services</Link></li>
             <li><Link to="/referral-partner" className="hover:text-white">Referral Partnership</Link></li>
             <li><Link to="/white-label-partner" className="hover:text-white">White-Label Partnership</Link></li>
+            <li><Link to="/articles" className="hover:text-white">Articles & Guides</Link></li>
+            <li><Link to="/tools/compliance-calendar" className="hover:text-white">Compliance Calendar</Link></li>
+            <li><Link to="/tools/calculators" className="hover:text-white">Tax Calculators</Link></li>
+            <li><Link to="/customer/login" className="hover:text-white">Customer Login</Link></li>
             <li><Link to="/partner/login" className="hover:text-white">Partner Login</Link></li>
             <li><Link to="/contact" className="hover:text-white">Contact Us</Link></li>
           </ul>
@@ -54,7 +58,11 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="container-x flex flex-col items-center justify-between gap-2 py-5 text-xs text-brand-300 sm:flex-row">
           <p>© {new Date().getFullYear()} RegisterNow. All rights reserved.</p>
-          <p>Business Registration · Taxation · Compliance</p>
+          <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-5 gap-y-1">
+            <Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
+            <Link to="/terms-and-conditions" className="hover:text-white">Terms & Conditions</Link>
+            <Link to="/refund-policy" className="hover:text-white">Refund & Cancellation</Link>
+          </nav>
         </div>
       </div>
     </footer>

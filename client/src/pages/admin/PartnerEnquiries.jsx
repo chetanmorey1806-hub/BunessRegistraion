@@ -4,6 +4,7 @@ import { api, errMsg } from '../../lib/api';
 import { useFetch } from '../../lib/useFetch';
 import { PageHeader, PageLoader, Empty, StatusBadge, Spinner } from '../../components/ui';
 import Filters from '../../components/Filters';
+import WhatsAppSend from '../../components/WhatsAppSend';
 import { fmtDateTime } from '../../lib/utils';
 
 function EnquiryCard({ e, onSaved }) {
@@ -20,7 +21,9 @@ function EnquiryCard({ e, onSaved }) {
           <h3 className="font-semibold">{e.subject}</h3>
           <p className="text-xs text-slate-500">{e.partner_name} · {e.partner_email} · {fmtDateTime(e.created_at)}</p>
         </div>
-        <div className="flex gap-2"><StatusBadge status={e.partner_type} /><StatusBadge status={e.status} /></div>
+        <div className="flex items-center gap-2"><StatusBadge status={e.partner_type} /><StatusBadge status={e.status} />
+          <WhatsAppSend className="btn-outline btn-sm text-green-700" label="WhatsApp" to={e.partner_phone} name={e.partner_name} partyType="partner_enquiry" partyId={e.id}
+            refNo={`Ticket #${e.id}`} purpose="support_reply" vars={{ subject: e.subject, reply: e.reply || reply || 'Please check the partner portal for details.' }} /></div>
       </div>
       <p className="mt-3 whitespace-pre-line text-sm text-slate-600">{e.message}</p>
       {e.reply && (

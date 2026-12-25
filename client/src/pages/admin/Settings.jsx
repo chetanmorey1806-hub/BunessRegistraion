@@ -2,7 +2,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { api, errMsg } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
-import { PageHeader, Field, Spinner } from '../../components/ui';
+import { PageHeader, Field, Spinner, PasswordInput } from '../../components/ui';
 
 export default function Settings() {
   const { user } = useAuth();
@@ -25,9 +25,9 @@ export default function Settings() {
       <PageHeader title="Settings" subtitle={`Signed in as ${user.email}`} />
       <form onSubmit={save} className="card max-w-md space-y-4 p-6">
         <h2 className="font-bold">Change admin password</h2>
-        <Field label="Current password"><input className="input" type="password" value={pw.current_password} onChange={(e) => setPw({ ...pw, current_password: e.target.value })} required /></Field>
-        <Field label="New password"><input className="input" type="password" minLength={6} value={pw.new_password} onChange={(e) => setPw({ ...pw, new_password: e.target.value })} required /></Field>
-        <Field label="Confirm new password"><input className="input" type="password" minLength={6} value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} required /></Field>
+        <Field label="Current password"><PasswordInput value={pw.current_password} onChange={(e) => setPw({ ...pw, current_password: e.target.value })} required /></Field>
+        <Field label="New password"><PasswordInput minLength={6} value={pw.new_password} onChange={(e) => setPw({ ...pw, new_password: e.target.value })} required /></Field>
+        <Field label="Confirm new password"><PasswordInput minLength={6} value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} required /></Field>
         <button className="btn-primary" disabled={busy}>{busy && <Spinner />} Update password</button>
       </form>
     </>

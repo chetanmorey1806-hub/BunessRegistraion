@@ -26,6 +26,7 @@ router.get('/dashboard', ah(async (_req, res) => {
       (SELECT COUNT(*) FROM wl_requests) wl_requests,
       (SELECT COUNT(*) FROM wl_requests WHERE status NOT IN ('completed','cancelled')) open_wl_requests,
       (SELECT COUNT(*) FROM partner_enquiries WHERE status = 'open') open_partner_enquiries,
+      (SELECT COUNT(*) FROM customers) customers,
       (SELECT COALESCE(SUM(commission_amount),0) FROM referral_leads WHERE commission_status IN ('pending','approved')) commission_due,
       (SELECT COALESCE(SUM(commission_amount),0) FROM referral_leads WHERE commission_status = 'paid') commission_paid`);
 
@@ -114,7 +115,7 @@ router.get('/leads', ah(async (req, res) => {
   if (partner_id) { where.push('l.partner_id = ?'); params.push(partner_id); }
   if (search) { where.push('(l.client_name LIKE ? OR l.client_phone LIKE ? OR l.service LIKE ? OR p.name LIKE ?)'); params.push(...Array(4).fill(like(search))); }
   res.json(await q(
-    `SELECT l.*, p.name partner_name, p.commission_rate
+    `SELECT l.*, p.name partner_name, p.phone partner_phone, p.commission_rate
      FROM referral_leads l JOIN partners p ON p.id = l.partner_id
      ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY l.id DESC`, params));
 }));
@@ -156,7 +157,7 @@ router.get('/requests', ah(async (req, res) => {
   if (search) { where.push('(r.order_no LIKE ? OR r.service LIKE ? OR p.name LIKE ? OR c.name LIKE ?)'); params.push(...Array(4).fill(like(search))); }
   res.json(await q(
     `SELECT r.id, r.order_no, r.service, r.status, r.priority, r.quoted_price, r.created_at, r.updated_at,
-            p.name partner_name, p.company partner_company, c.name client_name,
+            p.name partner_name, p.phone partner_phone, p.company partner_company, c.name client_name,
             (SELECT COUNT(*) FROM wl_documents d WHERE d.request_id = r.id) documents
      FROM wl_requests r JOIN partners p ON p.id = r.partner_id LEFT JOIN wl_clients c ON c.id = r.client_id
      ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY r.id DESC`, params));
@@ -227,7 +228,7 @@ router.get('/partner-enquiries', ah(async (req, res) => {
   const params = []; let where = '';
   if (req.query.status) { where = 'WHERE e.status = ?'; params.push(req.query.status); }
   res.json(await q(
-    `SELECT e.*, p.name partner_name, p.type partner_type, p.email partner_email
+    `SELECT e.*, p.name partner_name, p.phone partner_phone, p.type partner_type, p.email partner_email
      FROM partner_enquiries e JOIN partners p ON p.id = e.partner_id ${where} ORDER BY e.id DESC`, params));
 }));
 
@@ -279,6 +280,71 @@ router.put('/services/:id', ah(async (req, res) => {
 router.delete('/services/:id', ah(async (req, res) => {
   await q('DELETE FROM services WHERE id = ?', [req.params.id]);
   res.json({ message: 'Service deleted.' });
+}));
+
+/* ---------------- Articles / blog ---------------- */
+
+const ARTICLE_FIELDS = ['slug', 'title', 'excerpt', 'content', 'category', 'cover_image', 'author', 'is_published', 'is_featured', 'published_at'];
+const slugify = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 180);
+const flag = (v) => (v === true || v === 'true' || v === 1 || v === '1' ? 1 : 0);
+
+function articleData(body) {
+  const data = pick(body, ARTICLE_FIELDS);
+  if (data.slug !== undefined) data.slug = slugify(data.slug);
+  if (data.is_published !== undefined) data.is_published = flag(data.is_published);
+  if (data.is_featured !== undefined) data.is_featured = flag(data.is_featured);
+  if (data.published_at !== undefined) {
+    const d = data.published_at ? new Date(data.published_at) : new Date();
+    if (Number.isNaN(d.getTime())) throw new HttpError(400, 'Please enter a valid publish date.');
+    data.published_at = d;
+  }
+  if (data.content) data.read_minutes = Math.max(1, Math.round(String(data.content).split(/\s+/).length / 200));
+  return data;
+}
+
+router.get('/articles', ah(async (_req, res) => {
+  res.json(await q('SELECT * FROM articles ORDER BY published_at DESC, id DESC'));
+}));
+
+router.post('/articles', ah(async (req, res) => {
+  required(req.body, { title: 'Title', content: 'Article text' });
+  const data = articleData({ ...req.body, slug: req.body.slug || req.body.title });
+  if (!data.slug) throw new HttpError(400, 'Please enter a URL slug.');
+  if (!data.published_at) data.published_at = new Date();
+  if (await one('SELECT id FROM articles WHERE slug = ?', [data.slug])) throw new HttpError(409, 'An article with this URL slug already exists.');
+  const r = await q('INSERT INTO articles SET ?', [data]);
+  res.status(201).json({ id: r.insertId, message: data.is_published === 0 ? 'Draft saved.' : 'Article published.' });
+}));
+
+router.put('/articles/:id', ah(async (req, res) => {
+  const data = articleData(req.body);
+  if (data.slug === '') throw new HttpError(400, 'Please enter a URL slug.');
+  if (data.title === null || data.content === null) throw new HttpError(400, 'Title and article text are required.');
+  if (data.slug && await one('SELECT id FROM articles WHERE slug = ? AND id <> ?', [data.slug, req.params.id])) throw new HttpError(409, 'An article with this URL slug already exists.');
+  if (!Object.keys(data).length) return res.json({ message: 'Nothing to update.' });
+  await q('UPDATE articles SET ? WHERE id = ?', [data, req.params.id]);
+  res.json({ message: 'Article updated.' });
+}));
+
+router.delete('/articles/:id', ah(async (req, res) => {
+  await q('DELETE FROM articles WHERE id = ?', [req.params.id]);
+  res.json({ message: 'Article deleted.' });
+}));
+
+/* ---------------- Customers ---------------- */
+
+router.get('/customers', ah(async (req, res) => {
+  const where = [];
+  const params = [];
+  if (req.query.search) { where.push('(c.name LIKE ? OR c.email LIKE ? OR c.phone LIKE ?)'); params.push(like(req.query.search), like(req.query.search), like(req.query.search)); }
+  res.json(await q(`SELECT c.id, c.name, c.email, c.phone, c.city, c.signup_method, c.is_active, c.last_login_at, c.created_at,
+      (SELECT COUNT(*) FROM enquiries e WHERE e.customer_id = c.id) requests
+    FROM customers c ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY c.id DESC`, params));
+}));
+
+router.patch('/customers/:id', ah(async (req, res) => {
+  await q('UPDATE customers SET is_active = ? WHERE id = ?', [flag(req.body.is_active), req.params.id]);
+  res.json({ message: flag(req.body.is_active) ? 'Customer account enabled.' : 'Customer account disabled.' });
 }));
 
 /* ---------------- Site content ---------------- */

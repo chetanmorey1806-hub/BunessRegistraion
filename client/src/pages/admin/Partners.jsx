@@ -5,6 +5,7 @@ import { api, errMsg } from '../../lib/api';
 import { useFetch } from '../../lib/useFetch';
 import { PageHeader, PageLoader, Empty, StatusBadge, Modal, Field, Spinner } from '../../components/ui';
 import Filters from '../../components/Filters';
+import WhatsAppSend from '../../components/WhatsAppSend';
 import { PARTNER_STATUSES, fmtDate, fmtDateTime, inr, downloadCSV } from '../../lib/utils';
 
 function PartnerDrawer({ id, onClose, onSaved }) {
@@ -99,6 +100,9 @@ export default function Partners() {
                   <button onClick={() => quick(p, 'approved')} className="btn-ghost btn-sm text-emerald-600" title="Approve"><Check className="h-4 w-4" /></button>
                   <button onClick={() => quick(p, 'rejected')} className="btn-ghost btn-sm text-red-600" title="Reject"><X className="h-4 w-4" /></button>
                 </>}
+                <WhatsAppSend to={p.phone} name={p.name} partyType="partner" partyId={p.id} refNo={`Partner #${p.id}`}
+                  purpose={p.status === 'approved' ? 'partner_approved' : 'partner_update'}
+                  vars={{ partner_type: p.type === 'referral' ? 'Referral' : 'White-Label', status: String(p.status).replace(/_/g, ' ') }} />
                 <button onClick={() => setViewId(p.id)} className="btn-ghost btn-sm" title="View"><Eye className="h-4 w-4" /></button>
               </td>
             </tr>

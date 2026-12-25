@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { api, errMsg } from '../../lib/api';
 import { useFetch } from '../../lib/useFetch';
-import { PageHeader, PageLoader, Field, Spinner, StatusBadge } from '../../components/ui';
+import { PageHeader, PageLoader, Field, Spinner, StatusBadge, PasswordInput } from '../../components/ui';
 
 const FIELDS = ['name', 'phone', 'company', 'profession', 'city', 'state', 'address', 'gst_number', 'pan_number', 'bank_name', 'account_number', 'ifsc', 'upi_id'];
 
@@ -60,8 +60,8 @@ export default function Profile() {
         </form>
         <form onSubmit={changePw} className="card h-fit space-y-4 p-6">
           <h2 className="font-bold">Change password</h2>
-          <Field label="Current password"><input className="input" type="password" value={pw.current_password} onChange={(e) => setPw({ ...pw, current_password: e.target.value })} required /></Field>
-          <Field label="New password"><input className="input" type="password" minLength={6} value={pw.new_password} onChange={(e) => setPw({ ...pw, new_password: e.target.value })} required /></Field>
+          <Field label="Current password"><PasswordInput value={pw.current_password} onChange={(e) => setPw({ ...pw, current_password: e.target.value })} required /></Field>
+          <Field label="New password"><PasswordInput minLength={6} value={pw.new_password} onChange={(e) => setPw({ ...pw, new_password: e.target.value })} required /></Field>
           <button className="btn-outline w-full" disabled={busy === 'pw'}>{busy === 'pw' && <Spinner />} Update password</button>
         </form>
       </div>

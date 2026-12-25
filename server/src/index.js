@@ -11,7 +11,10 @@ import publicRoutes from './routes/public.js';
 import authRoutes from './routes/auth.js';
 import partnerRoutes from './routes/partner.js';
 import adminRoutes from './routes/admin.js';
+import whatsappRoutes from './routes/whatsapp.js';
+import customerRoutes from './routes/customer.js';
 import { ensureDefaultAdmin } from './utils/ensureAdmin.js';
+import { migrate } from './utils/migrate.js';
 import { pool } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -25,6 +28,8 @@ app.use(express.json({ limit: '1mb' }));
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/partner', partnerRoutes);
+app.use('/api/customer', customerRoutes);
+app.use('/api/admin/whatsapp', whatsappRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api', publicRoutes);
 app.use('/api', (_req, res) => res.status(404).json({ message: 'Not found.' }));
@@ -53,6 +58,7 @@ const PORT = Number(process.env.PORT || 5000);
 
 try {
   await pool.query('SELECT 1');
+  await migrate();
   await ensureDefaultAdmin();
 } catch (err) {
   console.error(`✖ Database connection failed: ${err.message}`);

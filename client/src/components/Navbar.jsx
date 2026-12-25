@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
-  Menu, X, Phone, ChevronDown, UserCircle2, Home, Info, LayoutGrid, Handshake, Layers, UserPlus, Mail,
-  ChevronRight, Clock,
+  X, Phone, ChevronDown, UserCircle2, Home, Info, LayoutGrid, Handshake, Layers, UserPlus, Mail,
+  ChevronRight, Clock, Newspaper, LogIn, LayoutDashboard, ArrowRight, CalendarDays, Calculator,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useSite, whatsappLink } from '../context/SiteContext';
 import Logo from './Logo';
+import { ThemeToggle, LanguageSwitcher } from './HeaderControls';
 
 const links = [
   { to: '/', label: 'Home' },
@@ -18,9 +20,22 @@ const links = [
       { to: '/referral-partner', label: 'Referral Partnership', desc: 'Refer clients & earn commission' },
       { to: '/white-label-partner', label: 'White-Label Partnership', desc: 'Offer our services under your brand' },
       { to: '/partner/register', label: 'Become a Partner', desc: 'Apply in 2 minutes' },
+      { to: '/partner/login', label: 'Partner Login', desc: 'Already a partner? Sign in' },
     ],
   },
   { to: '/contact', label: 'Contact' },
+  { to: '/articles', label: 'Articles' },
+  {
+    label: 'Tools',
+    base: '/tools',
+    children: [
+      { to: '/tools/compliance-calendar', label: 'Compliance Calendar', desc: 'All due dates in one place' },
+      { to: '/tools/gst-calendar', label: 'GST Calendar', desc: 'GSTR-1, GSTR-3B, QRMP & annual returns' },
+      { to: '/tools/income-tax-calendar', label: 'Income Tax Calendar', desc: 'ITR, advance tax & TDS dates' },
+      { to: '/tools/company-calendar', label: 'Company (ROC) Calendar', desc: 'AOC-4, MGT-7, DIR-3 KYC, LLP forms' },
+      { to: '/tools/calculators', label: 'Calculators', desc: 'GST, income tax, HRA & EMI' },
+    ],
+  },
 ];
 
 const MOBILE_LINKS = [
@@ -31,10 +46,13 @@ const MOBILE_LINKS = [
   { to: '/white-label-partner', label: 'White-Label Partnership', icon: Layers, tone: 'from-amber-400 to-orange-500' },
   { to: '/partner/register', label: 'Become a Partner', icon: UserPlus, tone: 'from-pink-500 to-rose-600' },
   { to: '/contact', label: 'Contact Us', icon: Mail, tone: 'from-cyan-400 to-teal-600' },
+  { to: '/articles', label: 'Articles & Guides', icon: Newspaper, tone: 'from-indigo-400 to-indigo-600' },
+  { to: '/tools/compliance-calendar', label: 'Compliance Calendar', icon: CalendarDays, tone: 'from-fuchsia-500 to-purple-600' },
+  { to: '/tools/calculators', label: 'Tax Calculators', icon: Calculator, tone: 'from-lime-500 to-green-600' },
 ];
 
 /** Full-height slide-in menu for phones (rendered in a portal so the blurred header can't trap it). */
-function MobileDrawer({ onClose, content }) {
+function MobileDrawer({ onClose, content, user }) {
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -59,7 +77,7 @@ function MobileDrawer({ onClose, content }) {
         <ul className="stagger flex-1 space-y-1.5 p-4">
           {MOBILE_LINKS.map(({ to, label, icon: Icon, tone }) => (
             <li key={to}>
-              <NavLink to={to} end className={({ isActive }) => `group flex items-center gap-3 rounded-2xl p-2.5 transition active:scale-[0.98] ${isActive ? 'bg-brand-50 ring-1 ring-brand-100' : 'hover:bg-slate-50'}`}>
+              <NavLink to={to} end={!['/articles', '/tools/calculators'].includes(to)} className={({ isActive }) => `group flex items-center gap-3 rounded-2xl p-2.5 transition active:scale-[0.98] ${isActive ? 'bg-brand-50 ring-1 ring-brand-100' : 'hover:bg-slate-50'}`}>
                 {({ isActive }) => (
                   <>
                     <span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${tone} text-white shadow-md`}><Icon className="h-5 w-5" /></span>
@@ -77,7 +95,15 @@ function MobileDrawer({ onClose, content }) {
             <a href={`tel:${content.phone}`} className="btn-primary py-3"><Phone className="h-4 w-4" /> Call</a>
             <a href={whatsappLink(content.whatsapp)} target="_blank" rel="noreferrer" className="btn bg-[#25D366] py-3 text-white hover:bg-[#1fb757]">WhatsApp</a>
           </div>
-          <Link to="/partner/login" className="btn-outline w-full py-3"><UserCircle2 className="h-4 w-4" /> Partner Login</Link>
+          {user?.role === 'customer' ? (
+            <Link to="/account" className="btn-outline w-full py-3"><LayoutDashboard className="h-4 w-4" /> My Account</Link>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <Link to="/customer/login" className="btn-outline whitespace-nowrap px-2 py-3 text-[13px]"><LogIn className="h-4 w-4 shrink-0" /> Customer Login</Link>
+              <Link to="/customer/register" className="btn-accent whitespace-nowrap px-2 py-3 text-[13px]"><UserPlus className="h-4 w-4 shrink-0" /> Register</Link>
+            </div>
+          )}
+          <Link to="/partner/login" className="flex items-center justify-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-brand-700"><UserCircle2 className="h-4 w-4" /> Partner Login</Link>
           <p className="flex items-center justify-center gap-1.5 text-xs text-slate-400"><Clock className="h-3.5 w-3.5" /> {content.office_hours}</p>
         </div>
       </aside>
@@ -90,6 +116,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { content } = useSite();
+  const { user } = useAuth();
   const location = useLocation();
 
   useEffect(() => { setOpen(false); }, [location.pathname]);
@@ -101,30 +128,35 @@ export default function Navbar() {
   }, []);
 
   const navCls = ({ isActive }) =>
-    `relative rounded-lg px-3 py-2 text-sm font-medium transition after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-left after:rounded-full after:bg-brand-600 after:transition-transform after:duration-300 ${isActive ? 'text-brand-700 after:scale-x-100' : 'text-slate-600 after:scale-x-0 hover:text-brand-700 hover:after:scale-x-100'}`;
+    `relative whitespace-nowrap rounded-lg px-2 py-2 text-sm xl:px-3 font-medium transition after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-left after:rounded-full after:bg-brand-600 after:transition-transform after:duration-300 ${isActive ? 'text-brand-700 after:scale-x-100' : 'text-slate-600 after:scale-x-0 hover:text-brand-700 hover:after:scale-x-100'}`;
 
   return (
-    <header className={`sticky top-0 z-40 bg-white/90 backdrop-blur transition-shadow ${scrolled ? 'shadow-md shadow-slate-900/5' : ''}`}>
+    <header className={`site-header sticky top-0 z-40 ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="hidden bg-navy text-xs text-brand-100 md:block">
         <div className="container-x flex h-9 items-center justify-between">
           <span>{content.office_hours}</span>
-          <div className="flex items-center gap-5">
-            <a href={`tel:${content.phone}`} className="hover:text-white">{content.phone}</a>
-            <a href={`mailto:${content.email}`} className="hover:text-white">{content.email}</a>
+          <div className="flex items-center gap-4 lg:gap-5">
+            <a href={`tel:${content.phone}`} className="hidden hover:text-white lg:inline notranslate" translate="no">{content.phone}</a>
+            <a href={`mailto:${content.email}`} className="hover:text-white notranslate" translate="no">{content.email}</a>
+            <span className="flex items-center gap-1 border-l border-white/15 pl-3">
+              <LanguageSwitcher variant="bar" />
+              <ThemeToggle variant="bar" />
+            </span>
+            <Link to="/contact" className="flex items-center gap-1 rounded-full bg-accent-500 px-3 py-0.5 font-semibold text-slate-900 transition hover:bg-accent-400">Free Consultation <ArrowRight className="h-3 w-3" /></Link>
           </div>
         </div>
       </div>
-      <nav className="container-x flex h-16 items-center justify-between md:h-20" aria-label="Main">
-        <Link to="/" aria-label="RegisterNow home" className="animate-fade-in"><Logo className="h-9 sm:h-10 md:h-12" /></Link>
+      <nav className="site-nav container-x flex items-center justify-between gap-2" aria-label="Main">
+        <Link to="/" aria-label="RegisterNow home" className="header-logo notranslate shrink-0" translate="no"><Logo className="h-8 min-[380px]:h-9 sm:h-10 md:h-12 lg:h-10 xl:h-12" /></Link>
 
-        <ul className="hidden items-center gap-1 lg:flex">
+        <ul className="hidden items-center gap-0.5 lg:flex xl:gap-1">
           {links.map((l) =>
             l.children ? (
               <li key={l.label} className="group relative">
-                <button className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:text-brand-700">
+                <button className={`flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium hover:text-brand-700 xl:px-3 ${l.base && location.pathname.startsWith(l.base) ? 'text-brand-700' : 'text-slate-600'}`}>
                   {l.label} <ChevronDown className="h-4 w-4 transition group-hover:rotate-180" />
                 </button>
-                <div className="invisible absolute left-1/2 top-full w-72 -translate-x-1/2 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100">
+                <div className="invisible absolute left-1/2 top-full w-72 -translate-x-1/2 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
                   <div className="card p-2 shadow-xl">
                     {l.children.map((c) => (
                       <Link key={c.to} to={c.to} className="block rounded-xl px-4 py-3 hover:bg-brand-50">
@@ -136,25 +168,42 @@ export default function Navbar() {
                 </div>
               </li>
             ) : (
-              <li key={l.to}><NavLink to={l.to} end className={navCls}>{l.label}</NavLink></li>
+              <li key={l.to}><NavLink to={l.to} end={l.to !== '/articles'} className={navCls}>{l.label}</NavLink></li>
             ),
           )}
         </ul>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <Link to="/partner/login" className="btn-ghost"><UserCircle2 className="h-4 w-4" /> Partner Login</Link>
-          <Link to="/contact" className="btn-primary"><Phone className="h-4 w-4" /> Free Consultation</Link>
+          {user?.role === 'customer' ? (
+            <Link to="/account" className="btn-primary pl-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-xs font-bold">{user.name?.[0]?.toUpperCase()}</span> My Account
+            </Link>
+          ) : (
+            <>
+              <Link to="/customer/login" className="btn-outline px-3 xl:px-4"><LogIn className="hidden h-4 w-4 xl:block" /> <span><span className="hidden xl:inline">Customer </span>Login</span></Link>
+              <Link to="/customer/register" className="btn-primary px-3 xl:px-4"><UserPlus className="hidden h-4 w-4 xl:block" /> Register</Link>
+            </>
+          )}
         </div>
 
-        <div className="flex items-center gap-2 lg:hidden">
-          <a href={`tel:${content.phone}`} aria-label="Call us" className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition active:scale-90"><Phone className="h-5 w-5" /></a>
-          <button className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white shadow-lg shadow-brand-600/30 transition active:scale-90" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
-            <Menu className="h-5 w-5" />
+        <div className="header-actions flex items-center gap-1.5 sm:gap-2 lg:hidden">
+          <LanguageSwitcher className="md:hidden" />
+          <ThemeToggle className="md:hidden" />
+          <a href={`tel:${content.phone}`} aria-label="Call us" className="call-btn relative hidden h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 transition active:scale-90 dark-btn min-[400px]:flex">
+            <span className="absolute inset-0 animate-ping rounded-xl bg-emerald-400/30 [animation-duration:2.4s]" aria-hidden="true" />
+            <Phone className="call-ring relative h-5 w-5" />
+          </a>
+          <button className="menu-btn group relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-lg shadow-brand-600/30 transition active:scale-90" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
+            <span className="flex w-5 flex-col items-end gap-[5px]" aria-hidden="true">
+              <span className="h-0.5 w-5 rounded-full bg-white transition-all duration-300" />
+              <span className="h-0.5 w-3.5 rounded-full bg-white transition-all duration-300 group-hover:w-5" />
+              <span className="h-0.5 w-2.5 rounded-full bg-accent-400 transition-all duration-300 group-hover:w-5" />
+            </span>
           </button>
         </div>
       </nav>
 
-      {open && <MobileDrawer onClose={() => setOpen(false)} content={content} />}
+      {open && <MobileDrawer onClose={() => setOpen(false)} content={content} user={user} />}
     </header>
   );
 }

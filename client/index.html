@@ -7,6 +7,10 @@
     <link rel="apple-touch-icon" href="/favicon-192.png" />
     <link rel="preload" as="image" href="/images/logo.png" />
     <meta name="theme-color" content="#0a1a3a" />
+    <script>
+      // Apply the saved light / dark theme before anything paints (no flash)
+      try { if (localStorage.getItem('rn_theme') === 'dark') { document.documentElement.classList.add('dark'); document.documentElement.style.colorScheme = 'dark'; document.querySelector('meta[name=theme-color]').setAttribute('content', '#060d1f'); } } catch (e) {}
+    </script>
     <title>RegisterNow | Company Registration, GST & Compliance Services</title>
     <meta name="description" content="RegisterNow helps startups and MSMEs with company registration, GST, income tax and compliance services. Join our Referral and White-Label Partner programs." />
     <meta property="og:type" content="website" />
@@ -68,11 +72,11 @@
     </div>
     <script>
       // Show the logo for 2 seconds when the website opens, then fade it away.
-      // Skipped inside the logged-in admin / partner portals so refreshing there stays fast.
+      // Skipped inside the logged-in admin / partner / customer portals so refreshing there stays fast.
       (function () {
         var el = document.getElementById('splash');
         var p = location.pathname;
-        var portal = /^\/(admin|partner)(\/|$)/.test(p) && !/^\/partner\/(login|register)/.test(p);
+        var portal = /^\/(admin|partner|account)(\/|$)/.test(p) && !/^\/partner\/(login|register)/.test(p);
         if (portal) { el.remove(); return; }
         document.documentElement.style.overflow = 'hidden';
         function done() {

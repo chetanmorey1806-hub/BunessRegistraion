@@ -256,3 +256,296 @@ INSERT IGNORE INTO services (slug, title, category, icon, short_desc, descriptio
  '["DGFT application","IEC certificate","Lifetime validity","Annual update support"]',
  '["PAN","Aadhaar","Cancelled cheque","Address proof"]',
  1499, '2–3 working days', 15);
+
+-- ============================================================================
+-- WhatsApp: templates, every message sent, and the wallet that pays for them.
+-- Each message costs WHATSAPP_MESSAGE_PRICE (default ₹0.20), taken from the
+-- wallet. The wallet opens with ₹30,000. Balance = credits − debits.
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS whatsapp_templates (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  purpose VARCHAR(40) NOT NULL DEFAULT 'general',
+  body TEXT NOT NULL,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_wa_tpl_name (name),
+  KEY idx_wa_tpl_purpose (purpose, is_active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS whatsapp_messages (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  to_number VARCHAR(20) NOT NULL,
+  party_type VARCHAR(30) NULL,            -- enquiry | partner | lead | wl_order | partner_enquiry | other
+  party_id INT NULL,
+  party_name VARCHAR(200) NULL,
+  purpose VARCHAR(40) NOT NULL DEFAULT 'general',
+  template_id INT NULL,
+  ref_no VARCHAR(80) NULL,
+  message TEXT NOT NULL,
+  channel VARCHAR(20) NOT NULL DEFAULT 'wa.me',
+  cost DECIMAL(10,2) NOT NULL DEFAULT 0.20,
+  sent_by INT NULL,
+  sent_by_name VARCHAR(120) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_wa_msg_created (created_at),
+  KEY idx_wa_msg_purpose (purpose),
+  KEY idx_wa_msg_party (party_type, party_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS whatsapp_wallet_txns (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  kind ENUM('credit','debit') NOT NULL,
+  amount DECIMAL(12,2) NOT NULL,
+  message_id INT NULL,
+  note VARCHAR(255) NULL,
+  created_by INT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_wa_txn_kind (kind),
+  KEY idx_wa_txn_message (message_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- The opening ₹30,000, added once.
+INSERT INTO whatsapp_wallet_txns (kind, amount, note)
+  SELECT 'credit', 30000.00, 'Opening balance' FROM DUAL
+  WHERE NOT EXISTS (SELECT 1 FROM whatsapp_wallet_txns WHERE note = 'Opening balance');
+
+INSERT IGNORE INTO whatsapp_templates (name, purpose, body) VALUES
+('Enquiry follow-up', 'enquiry_followup',
+ 'Hello {{name}},\n\nThank you for contacting *RegisterNow* about *{{service}}*. 🙏\n\nOur expert will call you shortly to guide you through the process, documents and fees.\n\nYou can reply to this message with any questions.\n\nRegards,\n{{admin_name}}\n*RegisterNow* — Start. Register. Grow.\n📞 {{company_phone}}'),
+('Partner approved', 'partner_approved',
+ 'Hello {{name}},\n\nCongratulations! 🎉 Your *{{partner_type}} Partner* account with *RegisterNow* has been approved.\n\nLog in to your partner portal here:\n{{login_link}}\n\nWe look forward to growing together.\n\nRegards,\n{{admin_name}}\n*RegisterNow*'),
+('Partner application update', 'partner_update',
+ 'Hello {{name}},\n\nThis is an update on your *RegisterNow* partner application: the status is now *{{status}}*.\n\nFor any questions, reply to this message or call {{company_phone}}.\n\nRegards,\n{{admin_name}}\n*RegisterNow*'),
+('Lead status update', 'lead_update',
+ 'Hello {{name}},\n\nUpdate on your referred lead *{{customer}}* ({{service}}):\nStatus: *{{status}}*\nCommission: *{{amount}}*\n\nTrack all your leads in the partner portal: {{login_link}}\n\nRegards,\n*RegisterNow*'),
+('Commission paid', 'commission_paid',
+ 'Hello {{name}},\n\nGood news! 💰 Your commission of *{{amount}}* for the lead *{{customer}}* ({{service}}) has been paid.\n\nPayment reference: {{ref_no}}\n\nThank you for partnering with *RegisterNow*.'),
+('Order status update', 'order_update',
+ 'Hello {{name}},\n\nYour order *{{order_no}}* for client *{{customer}}* ({{service}}) is now: *{{status}}*.\n\nSee the full timeline and documents in your partner portal: {{login_link}}\n\nRegards,\n*RegisterNow*'),
+('Documents pending', 'documents_pending',
+ 'Hello {{name}},\n\nTo continue with order *{{order_no}}* ({{service}}) for *{{customer}}*, we still need a few documents.\n\nPlease upload them in your partner portal: {{login_link}}\n\nRegards,\n*RegisterNow*'),
+('Support ticket reply', 'support_reply',
+ 'Hello {{name}},\n\nWe have replied to your support request *{{subject}}* in the partner portal.\n\n{{reply}}\n\nRegards,\n{{admin_name}}\n*RegisterNow*'),
+('General message', 'general',
+ 'Hello {{name}},\n\nGreetings from *RegisterNow*!\n\n\n\nRegards,\n{{admin_name}}\n*RegisterNow* — Start. Register. Grow.\n📞 {{company_phone}}');
+
+-- ---------------------------------------------------------------
+-- Customers (website users who log in to track their service requests)
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS customers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(160) NOT NULL UNIQUE,
+  phone VARCHAR(20),
+  city VARCHAR(80),
+  password_hash VARCHAR(255),            -- NULL when the account was made with Google
+  signup_method ENUM('email','google') NOT NULL DEFAULT 'email',
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  last_login_at DATETIME,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+-- enquiries.customer_id is added by src/utils/migrate.js (works on existing databases too)
+
+-- ---------------------------------------------------------------
+-- Articles / blog
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS articles (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(180) NOT NULL UNIQUE,
+  title VARCHAR(200) NOT NULL,
+  excerpt VARCHAR(400),
+  content MEDIUMTEXT NOT NULL,
+  category VARCHAR(80) NOT NULL DEFAULT 'General',
+  cover_image VARCHAR(255),
+  author VARCHAR(120) NOT NULL DEFAULT 'Team RegisterNow',
+  read_minutes INT NOT NULL DEFAULT 3,
+  is_published TINYINT(1) NOT NULL DEFAULT 1,
+  is_featured TINYINT(1) NOT NULL DEFAULT 0,
+  views INT NOT NULL DEFAULT 0,
+  published_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_articles_pub (is_published, published_at)
+);
+
+INSERT IGNORE INTO articles (slug, title, excerpt, category, cover_image, read_minutes, is_featured, published_at, content) VALUES
+('private-limited-vs-llp', 'Private Limited Company vs LLP: Which Is Right for You?',
+ 'Both give you limited liability, but they differ on funding, compliance cost and ownership. Here is a simple side-by-side to help you choose.',
+ 'Business Registration', '/images/banner-startup.jpg', 5, 1, NOW() - INTERVAL 2 DAY,
+'Choosing the right structure is the first big decision for any new business. The two most popular options in India are the **Private Limited Company** and the **Limited Liability Partnership (LLP)**. Both protect your personal assets, but they suit different goals.
+
+## When a Private Limited Company makes sense
+
+- You plan to raise money from investors or venture capital funds
+- You want to give ESOPs to your team
+- You want the credibility that comes with “Pvt Ltd” in your name
+- You expect to grow fast and may need more shareholders later
+
+## When an LLP makes sense
+
+- You are a professional firm (CA, consultants, architects, agencies)
+- You do not plan to raise equity funding
+- You want lower yearly compliance costs
+- Partners want flexibility in sharing profits
+
+## Compliance at a glance
+
+A Private Limited Company must hold board meetings, appoint an auditor and file annual returns with the ROC every year, whatever its turnover. An LLP files Form 8 and Form 11 every year, and a statutory audit is needed only once turnover crosses ₹40 lakh or contribution crosses ₹25 lakh.
+
+## Our advice
+
+If funding is in your plan, start as a Private Limited Company, since converting later costs time and money. If you are building a steady service business with partners, an LLP keeps things simple.
+
+Not sure yet? Talk to a RegisterNow expert and we will recommend the right structure for free.'),
+
+('gst-registration-guide', 'GST Registration: Who Needs It and How to Apply',
+ 'Crossed the turnover limit or selling online? Learn when GST registration is compulsory, which documents you need and how long it takes.',
+ 'Taxation', '/images/slide-tax.jpg', 4, 0, NOW() - INTERVAL 5 DAY,
+'GST registration gives your business a 15-digit GSTIN. It lets you collect tax, claim input tax credit and sell across states without trouble.
+
+## Who must register?
+
+- Businesses selling goods with turnover above **₹40 lakh** (₹20 lakh in special category states)
+- Service providers with turnover above **₹20 lakh** (₹10 lakh in special category states)
+- Anyone selling through e-commerce platforms like Amazon or Flipkart
+- Businesses making inter-state supply of goods
+- Casual taxable persons and non-resident taxable persons
+
+## Documents you need
+
+- PAN card of the business or proprietor
+- Aadhaar card of the proprietor, partners or directors
+- Photograph of the owner
+- Proof of business address (electricity bill, rent agreement or NOC)
+- Bank account details (cancelled cheque or bank statement)
+
+## How long does it take?
+
+Once documents are complete, GST registration is usually approved in **3 to 7 working days**. If the officer raises a query, we reply on your behalf so you do not lose time.
+
+## After registration
+
+Remember that registration is only the start. You need to file GSTR-1 and GSTR-3B regularly, even if there are no sales in a month. Late filing attracts a fee every day.
+
+RegisterNow handles your registration and monthly returns so you can focus on business.'),
+
+('itr-filing-checklist', 'Income Tax Return Filing: A Simple Checklist',
+ 'Gather these documents before you file your ITR and avoid notices, delays and missed refunds.',
+ 'Taxation', '/images/banner-analytics.jpg', 4, 0, NOW() - INTERVAL 9 DAY,
+'Filing your Income Tax Return on time keeps you away from penalties and helps you get refunds faster. A filed ITR is also needed for loans, visas and tenders.
+
+## Keep these ready
+
+- PAN and Aadhaar (linked with each other)
+- Form 16 from your employer, if salaried
+- Form 26AS and the Annual Information Statement (AIS)
+- Bank statements and interest certificates
+- Proof of tax-saving investments (80C, 80D and others)
+- Capital gains statements from your broker
+- Rent receipts or home loan certificate, if claiming
+
+## Old regime or new regime?
+
+The new tax regime has lower rates but fewer deductions. If you have large deductions like home loan interest, 80C investments and health insurance, the old regime may still save you more. We compare both for you before filing.
+
+## Common mistakes to avoid
+
+- Not reporting interest from savings accounts and FDs
+- Ignoring mismatches between AIS and your own figures
+- Forgetting to e-verify the return within 30 days
+- Choosing the wrong ITR form
+
+## Due dates
+
+For most individuals whose accounts are not audited, the due date is usually **31 July** of the assessment year. Businesses that need an audit get more time. Filing late means a late fee and loss of some benefits.
+
+Let a RegisterNow tax expert file your return accurately and on time.'),
+
+('msme-udyam-benefits', 'Udyam (MSME) Registration: 7 Benefits for Small Businesses',
+ 'Udyam registration is free and fully online. Here is why every small business should have it.',
+ 'Licenses & IP', '/images/banner-workspace.jpg', 3, 0, NOW() - INTERVAL 14 DAY,
+'Udyam registration recognises your business as a Micro, Small or Medium Enterprise. It is free, paperless and based on your PAN and Aadhaar.
+
+## Key benefits
+
+- **Collateral-free loans** under government credit guarantee schemes
+- **Lower interest rates** on business loans from many banks
+- **Protection against delayed payments**: buyers must pay MSMEs within 45 days
+- **Priority in government tenders**, with some fees waived
+- **Subsidies** on patent and trademark registration
+- **Concessions on electricity bills** in many states
+- **Easier access** to state and central schemes
+
+## Who can register?
+
+Any manufacturing or service business, whether proprietorship, partnership, LLP or company, as long as it fits within the investment and turnover limits for micro, small or medium enterprises.
+
+## How we help
+
+We check your classification, file the application and share your Udyam certificate, usually within one or two working days.'),
+
+('trademark-registration-steps', 'How to Protect Your Brand with Trademark Registration',
+ 'Your brand name and logo are valuable. Learn the trademark process in India step by step, from search to certificate.',
+ 'Licenses & IP', '/images/banner-professional.jpg', 5, 0, NOW() - INTERVAL 20 DAY,
+'A registered trademark gives you the exclusive right to use your brand name, logo or tagline for your goods or services. It also lets you use the ® symbol and take legal action against copycats.
+
+## Step 1: Trademark search
+
+Before applying, we search the trademark registry to check whether a similar mark already exists. This simple step avoids most objections later.
+
+## Step 2: Filing the application
+
+We file the application in the right class. From the filing date, you can use the ™ symbol with your brand.
+
+## Step 3: Examination
+
+The registry examines your application. If an objection is raised, we draft a reply explaining why your mark should be registered.
+
+## Step 4: Publication
+
+Your mark is published in the Trademark Journal. Anyone can oppose it within four months.
+
+## Step 5: Registration
+
+If there is no opposition, the trademark is registered and you get the certificate. It is valid for **10 years** and can be renewed again and again.
+
+## Tips
+
+- Pick a unique, invented name rather than a common word
+- File early, before you spend heavily on marketing
+- Register your logo and word mark separately if budget allows
+
+RegisterNow can run a free trademark search for your brand today.'),
+
+('startup-compliance-calendar', 'Annual Compliance Checklist for New Companies',
+ 'Just registered your company? These are the yearly filings every Private Limited Company must not miss.',
+ 'Compliance', '/images/cat-compliance.jpg', 4, 0, NOW() - INTERVAL 27 DAY,
+'Registering a company is exciting, but staying compliant matters just as much. Missing ROC filings can lead to heavy penalties and even disqualification of directors.
+
+## In the first months
+
+- Appoint the first auditor within 30 days of incorporation (Form ADT-1)
+- Open a bank account and deposit the share capital
+- File the commencement of business declaration (Form INC-20A) within 180 days
+- Issue share certificates to shareholders
+
+## Every year
+
+- Hold at least four board meetings, with no more than 120 days between two meetings
+- Hold the Annual General Meeting within six months of the financial year end
+- File financial statements with the ROC in **Form AOC-4**
+- File the annual return in **Form MGT-7 or MGT-7A**
+- Submit Director KYC (DIR-3 KYC) for every director
+- File the company income tax return
+
+## Also keep in mind
+
+- GST returns, if registered
+- TDS returns every quarter, if you deduct tax
+- MSME and deposit returns where they apply
+
+## Stay worry-free
+
+RegisterNow’s compliance plans track every due date, prepare the documents and file on time, so you never pay a late fee.');

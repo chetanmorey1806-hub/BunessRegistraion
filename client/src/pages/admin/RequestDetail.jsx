@@ -7,6 +7,7 @@ import { useFetch } from '../../lib/useFetch';
 import { PageLoader, StatusBadge, Field, Spinner } from '../../components/ui';
 import { DocumentList, UploadBox } from '../../components/Documents';
 import OrderTimeline from '../../components/OrderTimeline';
+import WhatsAppSend from '../../components/WhatsAppSend';
 import { WL_STATUSES, fmtDateTime, humanize } from '../../lib/utils';
 
 export default function RequestDetail() {
@@ -30,7 +31,11 @@ export default function RequestDetail() {
   return (
     <>
       <Link to="/admin/requests" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-brand-600"><ArrowLeft className="h-4 w-4" /> All orders</Link>
-      <div className="mb-6 flex flex-wrap items-center gap-3"><h1 className="text-2xl font-bold">{r.order_no}</h1><StatusBadge status={r.status} />{r.priority === 'urgent' && <StatusBadge status="urgent" />}</div>
+      <div className="mb-6 flex flex-wrap items-center gap-3"><h1 className="text-2xl font-bold">{r.order_no}</h1><StatusBadge status={r.status} />{r.priority === 'urgent' && <StatusBadge status="urgent" />}
+        <WhatsAppSend className="btn ml-auto bg-[#25D366] text-white shadow-lg shadow-green-500/25 hover:bg-[#1ebe5a]" label="WhatsApp partner"
+          to={r.partner_phone} name={r.partner_name} partyType="wl_order" partyId={r.id} refNo={r.order_no}
+          purpose={r.status === 'documents_pending' ? 'documents_pending' : 'order_update'}
+          vars={{ order_no: r.order_no, customer: r.client_name || 'your client', service: r.service, status: humanize(r.status) }} /></div>
       <div className="card mb-6 p-6"><OrderTimeline status={r.status} /></div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_400px]">

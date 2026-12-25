@@ -4,9 +4,10 @@ import { Menu, X, LogOut, ExternalLink, Grid2x2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Logo from './Logo';
 import { PageLoader } from './ui';
+import { ThemeToggle } from './HeaderControls';
 
 /** Shared shell for the Admin Dashboard and Partner Portal. */
-export default function DashboardLayout({ nav, title, loginPath }) {
+export default function DashboardLayout({ nav, title, loginPath, headerExtra }) {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const location = useLocation();
@@ -43,7 +44,8 @@ export default function DashboardLayout({ nav, title, loginPath }) {
   );
 
   return (
-    <div className="bg-portal min-h-screen">
+    // translate="no": portal pages hold private data, so Google Translate must not send them out
+    <div className="bg-portal notranslate min-h-screen" translate="no">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 bg-navy lg:block">{sidebar}</aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
@@ -77,10 +79,12 @@ export default function DashboardLayout({ nav, title, loginPath }) {
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6">
           <button className="rounded-lg p-2 text-slate-600 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
           <div className="hidden text-sm text-slate-500 lg:block">{title}</div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle variant="portal" />
+            {headerExtra}
             <div className="min-w-0 text-right">
-              <p className="max-w-[45vw] truncate text-sm font-semibold text-slate-900 sm:max-w-none">{user?.name}</p>
-              <p className="text-xs text-slate-500">{user?.role === 'partner' ? (user.type === 'referral' ? 'Referral Partner' : 'White-Label Partner') : 'Administrator'}</p>
+              <p className={`truncate text-sm font-semibold text-slate-900 sm:max-w-none ${headerExtra ? 'max-w-[26vw]' : 'max-w-[45vw]'}`}>{user?.name}</p>
+              <p className="text-xs text-slate-500">{user?.role === 'partner' ? (user.type === 'referral' ? 'Referral Partner' : 'White-Label Partner') : user?.role === 'customer' ? 'Customer' : 'Administrator'}</p>
             </div>
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
               {user?.name?.[0]?.toUpperCase()}

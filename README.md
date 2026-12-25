@@ -83,3 +83,44 @@ Photos are in `client/public/images/`. They are free stock photos from [Unsplash
 The team photos (`team-*.jpg`) and testimonial photos (`person-*.jpg`) show stock models, not real staff or clients. Before going live, replace them with your real team and real client reviews: keep the same file names, or update `About.jsx` and `Home.jsx`.
 
 The home page slider's slides are set in `client/src/pages/Home.jsx` (the `HeroSlider` `slides` list).
+
+## 7. WhatsApp wallet & templates (admin)
+
+- **WhatsApp Wallet** (`/admin/whatsapp`, and the green ₹ balance in the admin header): every WhatsApp message sent from the admin panel is listed with the person's name, number, date & time, purpose, the message, who sent it and its cost. Filter by name/number, purpose and dates; export CSV; see the wallet history (money added / messages).
+- The wallet starts at **₹30,000**. Each message takes **₹0.20** (change with `WHATSAPP_MESSAGE_PRICE` in `server/.env`). Use **Add money** to recharge. When the balance can't pay for a message, sending is refused.
+- **WhatsApp Templates** (`/admin/whatsapp-templates`): ready-made messages with blanks like `{{name}}`, `{{service}}`, `{{order_no}}` that are filled in automatically.
+- Green WhatsApp buttons on Website Enquiries, Partner Applications, Referral Leads, White-Label Orders (list and detail) and Partner Enquiries open the send dialog. Sending saves the message, takes ₹0.20 and opens WhatsApp (Web or app) with the message ready — press send in WhatsApp.
+- Tables: `whatsapp_templates`, `whatsapp_messages`, `whatsapp_wallet_txns` (created by `npm run db:init`; safe to run again).
+
+## 8. Login with Google
+
+The admin and partner login pages show a **Sign in with Google** button once a Google Client ID is set.
+
+1. Open Google Cloud Console, then **APIs & Services → Credentials → Create credentials → OAuth client ID**, and choose **Web application**.
+2. Under **Authorised JavaScript origins**, add every address the site is opened from, for example `http://localhost:5173` and `https://registernow.in`.
+3. Put the Client ID in `server/.env` as `GOOGLE_CLIENT_ID=...` and restart the API. No client secret is needed.
+
+Who can sign in:
+
+- **Admins:** a Google account whose email matches an admin account.
+- **Partners:** a Google account whose email matches an approved partner account. Pending or inactive partners get the same message as with a password.
+- If a partner's Google email isn't registered yet, they are taken to the registration form with their name and email filled in.
+
+## 9. Articles (blog) and customer accounts
+
+**Articles**
+- Public pages: `/articles` (search, category filter, featured article) and `/articles/:slug`.
+- Admin → **Articles**: write, edit, publish or keep as draft, schedule with a future date, mark as featured, choose a cover image. Writing format: empty line = new paragraph, `## ` = heading, `- ` = bullet, `**bold**`, `[text](/services)` = link.
+- Six starter articles are added by `npm run db:init`.
+
+**Customer accounts**
+- Navbar has **Customer Login** and **Register** (`/customer/login`, `/customer/register`); Google sign-in works here too and creates the account on first use.
+- Customers get **My Account** (`/account`): request a service, follow its status (Received → Expert assigned → Work in progress), edit profile, change password.
+- A customer's request is saved as a website enquiry (source `customer`), so it appears in Admin → Website Enquiries. Admin → **Customers** lists all accounts and can disable one.
+- After updating an existing installation, run `npm run db:init` once to create the new `customers` and `articles` tables.
+
+## 10. Tools (calendars & calculators)
+
+- Navbar → **Tools**: `/tools` hub, `/tools/compliance-calendar`, `/tools/gst-calendar`, `/tools/income-tax-calendar`, `/tools/company-calendar`, and `/tools/calculators/{gst|income-tax|hra|emi}`.
+- Calendars show each month's due dates with countdowns, "Coming up next", Add to Google Calendar, and a month download (.ics).
+- Due-date rules live in `client/src/lib/compliance.js`; tax slabs and calculator formulas in `client/src/lib/taxcalc.js` (income tax: FY 2025-26). Update these files when the government extends a date or changes slabs.

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, CheckCircle2, ShieldCheck, Clock, Headphones, IndianRupee, Star, Users, Building2,
@@ -8,9 +7,9 @@ import {
 import { useSite } from '../context/SiteContext';
 import { Seo } from '../components/ui';
 import { SectionHeading } from '../components/PageHero';
-import ServiceCard from '../components/ServiceCard';
+import ServicesShowcase from '../components/ServicesShowcase';
 import EnquiryForm from '../components/EnquiryForm';
-import { CATEGORIES, iconFor } from '../lib/utils';
+import { iconFor } from '../lib/utils';
 import { reveal, CountUp, RotatingWord, Blobs, SwipeHint } from '../components/motion';
 import { HeroSlider, TestimonialSlider } from '../components/Slider';
 
@@ -76,8 +75,6 @@ function ServiceMarquee({ services }) {
 
 export default function Home() {
   const { content, services } = useSite();
-  const [tab, setTab] = useState(CATEGORIES[0]);
-  const visible = services.filter((s) => s.category === tab).slice(0, 6);
 
   const stats = [
     { label: 'Happy Clients', value: content.stat_clients, icon: Users },
@@ -127,11 +124,11 @@ export default function Home() {
         ]}
         aside={
           <div className="relative animate-fade-up [animation-delay:300ms]">
-            <FloatingCard icon={BadgeCheck} title="GSTIN Approved" text="in 3 working days" className="-left-12 -top-9 animate-float" />
+            <FloatingCard icon={BadgeCheck} title="GSTIN Approved" text="in 2 working hours" className="-left-12 -top-9 animate-float" />
             <FloatingCard icon={TrendingUp} title="₹12,400 earned" text="Referral commission" className="-right-6 -bottom-12 animate-float-slow" tone="bg-accent-400/25 text-amber-700" />
             <div className="absolute -inset-1 rounded-[1.4rem] bg-gradient-to-r from-accent-400 via-brand-400 to-violet-500 opacity-70 blur-md animate-gradient [background-size:200%_200%]" aria-hidden="true" />
-            <div className="card relative border-0 p-6 text-slate-700 shadow-2xl sm:p-8" id="callback">
-              <EnquiryForm source="home" compact title="Get a free callback in 30 minutes" />
+            <div className="card form-card relative border-0 p-6 text-slate-700 shadow-2xl sm:p-8" id="callback">
+              <EnquiryForm source="home" compact title="Get a free callback in 10 minutes" />
             </div>
           </div>
         }
@@ -180,26 +177,7 @@ export default function Home() {
       </section>
 
       {/* Services */}
-      <section className="section bg-soft">
-        <div className="container-x">
-          <div {...reveal()}><SectionHeading eyebrow="Our Services" title="Everything your business needs, under one roof" subtitle="From incorporation to annual compliance — choose a service and our experts take care of the rest." /></div>
-          <div role="tablist" {...reveal(100, undefined, 'mb-8 flex flex-wrap justify-center gap-2')}>
-            {CATEGORIES.map((c) => (
-              <button key={c} role="tab" aria-selected={tab === c} onClick={() => setTab(c)}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition duration-300 ${tab === c ? 'scale-105 bg-brand-600 text-white shadow-lg shadow-brand-600/25' : 'bg-white text-slate-600 hover:-translate-y-0.5 hover:text-brand-700'}`}>
-                {c}
-              </button>
-            ))}
-          </div>
-          <div key={tab} className="snap-row sm:grid-cols-2 lg:grid-cols-3">
-            {visible.map((s, i) => (
-              <div key={s.slug} className="animate-fade-up" style={{ animationDelay: `${i * 80}ms` }}><ServiceCard service={s} /></div>
-            ))}
-          </div>
-          <SwipeHint />
-          <div className="mt-10 text-center"><Link to="/services" className="btn-outline group">View all services <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link></div>
-        </div>
-      </section>
+      <ServicesShowcase />
 
       {/* Why us */}
       <section className="section">

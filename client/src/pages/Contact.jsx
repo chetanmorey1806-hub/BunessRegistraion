@@ -40,7 +40,7 @@ export default function Contact() {
               <div><p className="text-sm text-slate-500">Visit our office</p><address className="font-semibold not-italic text-slate-900">{content.address}</address></div>
             </div>
           </div>
-          <div {...reveal(100, 'right', 'card p-6 md:p-8')}>
+          <div {...reveal(100, 'right', 'card form-card p-6 md:p-8')}>
             <h2 className="mb-1 text-2xl font-bold">Send us an enquiry</h2>
             <p className="mb-6 text-sm text-slate-500">Fill the form and our expert will call you back.</p>
             <EnquiryForm source="contact" />

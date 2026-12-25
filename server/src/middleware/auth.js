@@ -7,7 +7,7 @@ export function signToken(payload) {
   return jwt.sign(payload, SECRET(), { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
 }
 
-/** requireAuth('admin') or requireAuth('partner') */
+/** requireAuth('admin'), requireAuth('partner') or requireAuth('customer') */
 export function requireAuth(role) {
   return async (req, res, next) => {
     const header = req.headers.authorization || '';
@@ -24,6 +24,11 @@ export function requireAuth(role) {
           return res.status(403).json({ message: 'Your partner account is not active.' });
         }
         req.partner = partner;
+      }
+      if (payload.role === 'customer') {
+        const customer = await one('SELECT id, name, email, phone, city, is_active FROM customers WHERE id = ?', [payload.id]);
+        if (!customer || !customer.is_active) return res.status(403).json({ message: 'Your account is not active. Please contact RegisterNow.' });
+        req.customer = customer;
       }
       req.user = payload;
       next();

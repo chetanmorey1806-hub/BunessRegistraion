@@ -5,6 +5,7 @@ import { api, errMsg } from '../../lib/api';
 import { useFetch } from '../../lib/useFetch';
 import { PageHeader, PageLoader, Empty, StatusBadge, Modal, Field, Spinner } from '../../components/ui';
 import Filters from '../../components/Filters';
+import WhatsAppSend from '../../components/WhatsAppSend';
 import { LEAD_STATUSES, COMMISSION_STATUSES, fmtDate, inr, humanize, downloadCSV } from '../../lib/utils';
 
 function LeadEditor({ lead, onClose, onSaved }) {
@@ -97,6 +98,9 @@ export default function Leads() {
               <td>{Number(l.commission_amount) ? <><p className="font-semibold">{inr(l.commission_amount)}</p><StatusBadge status={l.commission_status} /></> : <StatusBadge status={l.commission_status} />}</td>
               <td className="whitespace-nowrap">{fmtDate(l.created_at)}</td>
               <td className="whitespace-nowrap text-right">
+                <WhatsAppSend to={l.partner_phone} name={l.partner_name} partyType="lead" partyId={l.id} refNo={`Lead #${l.id}`}
+                  purpose={l.commission_status === 'paid' ? 'commission_paid' : 'lead_update'}
+                  vars={{ customer: l.client_name, service: l.service, status: humanize(l.status), amount: Number(l.commission_amount) ? inr(l.commission_amount) : 'will be shared on conversion', ref_no: l.payment_ref }} />
                 <button onClick={() => setEditing(l)} className="btn-ghost btn-sm" title="Manage"><Pencil className="h-4 w-4" /></button>
                 <button onClick={() => remove(l)} className="btn-ghost btn-sm text-red-600" title="Delete"><Trash2 className="h-4 w-4" /></button>
               </td>

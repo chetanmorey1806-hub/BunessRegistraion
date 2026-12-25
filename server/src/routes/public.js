@@ -38,6 +38,27 @@ router.get('/services/:slug', ah(async (req, res) => {
   res.json(parseService(s));
 }));
 
+// Articles / blog
+const ARTICLE_LIST = 'id, slug, title, excerpt, category, cover_image, author, read_minutes, is_featured, views, published_at';
+router.get('/articles', ah(async (req, res) => {
+  const where = ['is_published = 1', 'published_at <= NOW()'];
+  const params = [];
+  if (req.query.category) { where.push('category = ?'); params.push(String(req.query.category)); }
+  if (req.query.q) { where.push('(title LIKE ? OR excerpt LIKE ?)'); params.push(`%${String(req.query.q).trim()}%`, `%${String(req.query.q).trim()}%`); }
+  const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 100);
+  const rows = await q(`SELECT ${ARTICLE_LIST} FROM articles WHERE ${where.join(' AND ')} ORDER BY is_featured DESC, published_at DESC LIMIT ${limit}`, params);
+  const cats = await q('SELECT category, COUNT(*) n FROM articles WHERE is_published = 1 AND published_at <= NOW() GROUP BY category ORDER BY category');
+  res.json({ articles: rows, categories: cats });
+}));
+
+router.get('/articles/:slug', ah(async (req, res) => {
+  const a = await one('SELECT * FROM articles WHERE slug = ? AND is_published = 1 AND published_at <= NOW()', [req.params.slug]);
+  if (!a) throw new HttpError(404, 'Article not found.');
+  await q('UPDATE articles SET views = views + 1 WHERE id = ?', [a.id]);
+  const related = await q(`SELECT ${ARTICLE_LIST} FROM articles WHERE is_published = 1 AND published_at <= NOW() AND id <> ? ORDER BY (category = ?) DESC, published_at DESC LIMIT 3`, [a.id, a.category]);
+  res.json({ article: { ...a, views: a.views + 1 }, related });
+}));
+
 // Website enquiries (contact page, service pages, home callback form)
 router.post('/enquiries', formLimiter, ah(async (req, res) => {
   const b = req.body;

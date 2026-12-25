@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Trash2, Phone, MessageCircle } from 'lucide-react';
+import { Trash2, Phone } from 'lucide-react';
 import { api, errMsg } from '../../lib/api';
 import { useFetch } from '../../lib/useFetch';
-import { whatsappLink } from '../../context/SiteContext';
+import WhatsAppSend from '../../components/WhatsAppSend';
 import { PageHeader, PageLoader, Empty, Modal, Field, Spinner } from '../../components/ui';
 import Filters from '../../components/Filters';
 import { ENQUIRY_STATUSES, fmtDateTime, humanize, statusClass, downloadCSV } from '../../lib/utils';
@@ -69,7 +69,7 @@ export default function Enquiries() {
               <td className="whitespace-nowrap text-xs">{fmtDateTime(e.created_at)}</td>
               <td className="whitespace-nowrap text-right">
                 <a href={`tel:${e.phone}`} className="btn-ghost btn-sm" title="Call"><Phone className="h-4 w-4" /></a>
-                <a href={whatsappLink(e.phone, `Hi ${e.name}, this is RegisterNow regarding your enquiry${e.service ? ` for ${e.service}` : ''}.`)} target="_blank" rel="noreferrer" className="btn-ghost btn-sm text-green-600" title="WhatsApp"><MessageCircle className="h-4 w-4" /></a>
+                <WhatsAppSend to={e.phone} name={e.name} partyType="enquiry" partyId={e.id} purpose="enquiry_followup" refNo={`Enquiry #${e.id}`} vars={{ service: e.service || 'our services' }} />
                 <button onClick={() => remove(e)} className="btn-ghost btn-sm text-red-600" title="Delete"><Trash2 className="h-4 w-4" /></button>
               </td>
             </tr>

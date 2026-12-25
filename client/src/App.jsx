@@ -18,6 +18,13 @@ import WhiteLabelPartner from './pages/WhiteLabelPartner';
 import PartnerRegister from './pages/PartnerRegister';
 import Contact from './pages/Contact';
 import Login from './pages/Login';
+import Articles from './pages/Articles';
+import ArticleDetail from './pages/ArticleDetail';
+import CustomerRegister from './pages/CustomerRegister';
+const Tools = lazy(() => import('./pages/tools/Tools'));
+const CalendarPage = lazy(() => import('./pages/tools/CalendarPage'));
+const Calculators = lazy(() => import('./pages/tools/Calculators'));
+const Policy = lazy(() => import('./pages/Policy'));
 import NotFound from './pages/NotFound';
 
 // Portal areas are lazy-loaded to keep the public website fast.
@@ -31,6 +38,12 @@ const PartnerRequestDetail = lazy(() => import('./pages/partner/RequestDetail'))
 const PartnerSupport = lazy(() => import('./pages/partner/Support'));
 const PartnerProfile = lazy(() => import('./pages/partner/Profile'));
 
+const CustomerLayout = lazy(() => import('./pages/customer/CustomerLayout'));
+const CustomerDashboard = lazy(() => import('./pages/customer/CustomerDashboard'));
+const CustomerNewRequest = lazy(() => import('./pages/customer/CustomerNewRequest'));
+const CustomerRequests = lazy(() => import('./pages/customer/CustomerRequests'));
+const CustomerProfile = lazy(() => import('./pages/customer/CustomerProfile'));
+
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'));
 const AdminPartners = lazy(() => import('./pages/admin/Partners'));
@@ -43,6 +56,10 @@ const AdminServices = lazy(() => import('./pages/admin/Services'));
 const AdminContent = lazy(() => import('./pages/admin/Content'));
 const AdminReports = lazy(() => import('./pages/admin/Reports'));
 const AdminSettings = lazy(() => import('./pages/admin/Settings'));
+const AdminWhatsAppWallet = lazy(() => import('./pages/admin/WhatsAppWallet'));
+const AdminWhatsAppTemplates = lazy(() => import('./pages/admin/WhatsAppTemplates'));
+const AdminArticles = lazy(() => import('./pages/admin/Articles'));
+const AdminCustomers = lazy(() => import('./pages/admin/Customers'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -88,8 +105,19 @@ export default function App() {
             <Route path="/white-label-partner" element={<WhiteLabelPartner />} />
             <Route path="/partner/register" element={<PartnerRegister />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/articles" element={<Articles />} />
+            <Route path="/articles/:slug" element={<ArticleDetail />} />
+            <Route path="/tools" element={<Tools />} />
+            <Route path="/tools/calculators" element={<Calculators />} />
+            <Route path="/tools/calculators/:calc" element={<Calculators />} />
+            <Route path="/tools/:calendar" element={<CalendarPage />} />
+            <Route path="/customer/login" element={<Login role="customer" />} />
+            <Route path="/customer/register" element={<CustomerRegister />} />
             <Route path="/partner/login" element={<Login role="partner" />} />
             <Route path="/admin/login" element={<Login role="admin" />} />
+            <Route path="/privacy-policy" element={<Policy slug="privacy-policy" />} />
+            <Route path="/terms-and-conditions" element={<Policy slug="terms-and-conditions" />} />
+            <Route path="/refund-policy" element={<Policy slug="refund-policy" />} />
             <Route path="*" element={<NotFound />} />
           </Route>
 
@@ -104,6 +132,13 @@ export default function App() {
             <Route path="profile" element={<PartnerProfile />} />
           </Route>
 
+          <Route path="/account" element={<RequireRole role="customer"><CustomerLayout /></RequireRole>}>
+            <Route index element={<CustomerDashboard />} />
+            <Route path="new" element={<CustomerNewRequest />} />
+            <Route path="requests" element={<CustomerRequests />} />
+            <Route path="profile" element={<CustomerProfile />} />
+          </Route>
+
           <Route path="/admin" element={<RequireRole role="admin"><AdminLayout /></RequireRole>}>
             <Route index element={<AdminDashboard />} />
             <Route path="partners" element={<AdminPartners />} />
@@ -116,6 +151,10 @@ export default function App() {
             <Route path="content" element={<AdminContent />} />
             <Route path="reports" element={<AdminReports />} />
             <Route path="settings" element={<AdminSettings />} />
+            <Route path="whatsapp" element={<AdminWhatsAppWallet />} />
+            <Route path="whatsapp-templates" element={<AdminWhatsAppTemplates />} />
+            <Route path="articles" element={<AdminArticles />} />
+            <Route path="customers" element={<AdminCustomers />} />
           </Route>
         </Routes>
       </Suspense>

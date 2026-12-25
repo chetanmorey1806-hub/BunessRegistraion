@@ -14,7 +14,8 @@ api.interceptors.response.use(
     if (err.response?.status === 401 && localStorage.getItem('rn_token')) {
       localStorage.removeItem('rn_token');
       localStorage.removeItem('rn_user');
-      const area = window.location.pathname.startsWith('/admin') ? '/admin/login' : '/partner/login';
+      const p = window.location.pathname;
+      const area = p.startsWith('/admin') ? '/admin/login' : p.startsWith('/account') ? '/customer/login' : '/partner/login';
       if (!window.location.pathname.endsWith('/login')) window.location.href = area;
     }
     return Promise.reject(err);

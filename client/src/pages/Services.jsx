@@ -40,7 +40,7 @@ export default function Services() {
           </div>
           {loading ? <PageLoader /> : list.length ? (
             <div key={cat + term} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {list.map((s, i) => <div key={s.slug} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}><ServiceCard service={s} /></div>)}
+              {list.map((s, i) => <div key={s.slug} className="svc-in" style={{ animationDelay: `${Math.min(i, 8) * 70}ms` }}><ServiceCard service={s} index={i} /></div>)}
             </div>
           ) : <Empty title="No services found" text="Try a different category or search term." />}
         </div>

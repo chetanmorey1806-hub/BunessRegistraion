@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mysql from 'mysql2/promise';
 import { ensureDefaultAdmin } from '../utils/ensureAdmin.js';
+import { migrate } from '../utils/migrate.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dbName = process.env.DB_NAME || 'registernow';
@@ -33,5 +34,6 @@ try {
   await conn.end();
 }
 
+await migrate();
 await ensureDefaultAdmin();
 process.exit(0);
