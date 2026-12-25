@@ -51,11 +51,12 @@ router.get('/dashboard', ah(async (_req, res) => {
 router.get('/partners', ah(async (req, res) => {
   const { type, status, search } = req.query;
   const where = []; const params = [];
-  if (type) { where.push('p.type = ?'); params.push(type); }
+  if (type === 'coworking') where.push("p.program = 'coworking'");
+  else if (type) { where.push('p.type = ? AND p.program IS NULL'); params.push(type); }
   if (status) { where.push('p.status = ?'); params.push(status); }
   if (search) { where.push('(p.name LIKE ? OR p.email LIKE ? OR p.phone LIKE ? OR p.company LIKE ? OR p.city LIKE ?)'); params.push(...Array(5).fill(like(search))); }
   res.json(await q(
-    `SELECT p.id, p.type, p.name, p.email, p.phone, p.company, p.city, p.status, p.commission_rate, p.created_at,
+    `SELECT p.id, p.type, p.program, p.name, p.email, p.phone, p.company, p.city, p.status, p.commission_rate, p.created_at,
        (SELECT COUNT(*) FROM referral_leads l WHERE l.partner_id = p.id) leads,
        (SELECT COUNT(*) FROM wl_requests r WHERE r.partner_id = p.id) requests
      FROM partners p ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY p.id DESC`, params));

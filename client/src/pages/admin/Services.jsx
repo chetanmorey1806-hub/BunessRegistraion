@@ -5,7 +5,8 @@ import { api, errMsg } from '../../lib/api';
 import { useFetch } from '../../lib/useFetch';
 import { useSite } from '../../context/SiteContext';
 import { PageHeader, PageLoader, Modal, Field, Spinner } from '../../components/ui';
-import { CATEGORIES, ICONS, iconFor, inr } from '../../lib/utils';
+import { ICONS, iconFor, inr } from '../../lib/utils';
+import { CATEGORIES } from '../../lib/categories';
 
 const EMPTY = { title: '', slug: '', category: CATEGORIES[0], icon: 'FileText', short_desc: '', description: '', features: '', documents: '', price_from: '', timeline: '', sort_order: 0, is_active: true };
 

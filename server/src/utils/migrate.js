@@ -1,5 +1,6 @@
 // Small, safe schema upgrades for databases created by an older version.
-import { one, q } from '../db.js';
+import { one, pool, q } from '../db.js';
+import { CATALOG, CATEGORY_NAMES } from './serviceCatalog.js';
 
 async function ensureColumn(table, column, definition) {
   const exists = await one(
@@ -9,6 +10,69 @@ async function ensureColumn(table, column, definition) {
   if (!exists) await q(`ALTER TABLE \`${table}\` ADD COLUMN \`${column}\` ${definition}`);
 }
 
+/** Runs a data change once per database, all or nothing, and remembers that it is done. */
+async function once(name, work) {
+  await q('CREATE TABLE IF NOT EXISTS app_migrations (name VARCHAR(80) PRIMARY KEY, done_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)');
+  if (await one('SELECT 1 FROM app_migrations WHERE name = ?', [name])) return;
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    await work(conn);
+    await conn.query('INSERT INTO app_migrations (name) VALUES (?)', [name]);
+    await conn.commit();
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
+/** Moves services from the 4 old categories to the 8 new ones and adds the missing sub-services. */
+async function addServiceCatalog(conn) {
+  const [registration, gst, incomeTax, accounting, roc, licences] = CATEGORY_NAMES;
+  const move = (to, from, extra = '') => conn.query(`UPDATE services SET category = ? WHERE category = ? ${extra}`, [to, from]);
+  await move(registration, 'Business Registration');
+  await move(gst, 'Taxation', "AND (slug LIKE '%gst%' OR title LIKE '%gst%')");
+  await move(incomeTax, 'Taxation');
+  await move(accounting, 'Compliance', "AND (slug LIKE '%account%' OR slug LIKE '%book%')");
+  await move(roc, 'Compliance');
+  await move(licences, 'Licenses & IP');
+
+  for (const s of CATALOG) {
+    if (s.isNew) {
+      const { isNew, ...row } = s;
+      await conn.query('INSERT IGNORE INTO services SET ?', [row]);
+    } else {
+      // Existing service: keep its text, price and visibility; rename only if the title is still the default.
+      await conn.query('UPDATE services SET category = ?, sort_order = ?, title = IF(title = ?, ?, title) WHERE slug = ?',
+        [s.category, s.sort_order, s.from || s.title, s.title, s.slug]);
+    }
+  }
+}
+
+/** Adds the 9th category (virtual office) to a database that already has the first 8. */
+async function addVirtualOffice(conn) {
+  for (const s of CATALOG.filter((x) => x.category === CATEGORY_NAMES[8])) {
+    const { isNew, ...row } = s;
+    await conn.query('INSERT IGNORE INTO services SET ?', [row]);
+  }
+}
+
 export async function migrate() {
   await ensureColumn('enquiries', 'customer_id', 'INT NULL, ADD INDEX idx_enquiries_customer (customer_id)');
+  // New home page headline; a headline edited in Admin is left alone.
+  await q("UPDATE site_content SET content_value = ? WHERE content_key = 'hero_title' AND content_value = ?", [
+    'Start. Register. Manage. Grow. — Everything Your Business Needs, All in One Place.',
+    'Start, Register & Grow Your Business — The Right Way',
+  ]);
+
+  const category = await one(
+    "SELECT DATA_TYPE type FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'services' AND COLUMN_NAME = 'category'",
+  );
+  if (category?.type === 'enum') await q('ALTER TABLE services MODIFY category VARCHAR(80) NOT NULL');
+  await once('service-catalog-8-categories', addServiceCatalog);
+  await once('service-catalog-virtual-office', addVirtualOffice);
+  // Co-working spaces join as referral partners; `program` tells them apart.
+  await ensureColumn('partners', 'program', "VARCHAR(30) NULL AFTER type");
 }

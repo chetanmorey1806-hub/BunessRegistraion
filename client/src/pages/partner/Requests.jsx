@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { Plus, Paperclip } from 'lucide-react';
 import { api, errMsg } from '../../lib/api';
 import { useFetch } from '../../lib/useFetch';
-import { useSite } from '../../context/SiteContext';
+import ServiceOptions from '../../components/ServiceOptions';
 import { PageHeader, PageLoader, Empty, StatusBadge, Modal, Field, Spinner } from '../../components/ui';
 import { WL_STATUSES, fmtDate, humanize } from '../../lib/utils';
 
@@ -15,7 +15,6 @@ export default function Requests() {
   const clientFilter = params.get('client') || '';
   const { data, loading } = useFetch('/partner/requests', { status, client_id: clientFilter }, []);
   const { data: clients } = useFetch('/partner/clients', null, []);
-  const { services } = useSite();
   const [form, setForm] = useState({ client_id: '', service: '', details: '', priority: 'normal' });
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -81,7 +80,7 @@ export default function Requests() {
           <Field label="Service" required>
             <select className="input" value={form.service} onChange={set('service')} required>
               <option value="">Select service</option>
-              {services.map((s) => <option key={s.slug}>{s.title}</option>)}
+              <ServiceOptions />
               <option>Other</option>
             </select>
           </Field>

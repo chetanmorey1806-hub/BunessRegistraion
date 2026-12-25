@@ -78,7 +78,7 @@ export default function Partners() {
       <Filters
         onSearch={(search) => setFilters((f) => ({ ...f, search }))}
         selects={[
-          { label: 'Type', value: filters.type, options: ['referral', 'whitelabel'], onChange: (type) => setFilters({ ...filters, type }) },
+          { label: 'Type', value: filters.type, options: ['coworking', 'referral', 'whitelabel'], onChange: (type) => setFilters({ ...filters, type }) },
           { label: 'Status', value: filters.status, options: PARTNER_STATUSES, onChange: (status) => setFilters({ ...filters, status }) },
         ]}
         right={data.length > 0 && <button onClick={exportCsv} className="btn-outline">Export CSV</button>}
@@ -89,7 +89,7 @@ export default function Partners() {
           <tbody>{data.map((p) => (
             <tr key={p.id}>
               <td><p className="font-medium text-slate-900">{p.name}</p><p className="text-xs text-slate-400">{p.company}</p></td>
-              <td><StatusBadge status={p.type} /></td>
+              <td><StatusBadge status={p.program || p.type} /></td>
               <td><p>{p.phone}</p><p className="text-xs text-slate-400">{p.email}</p></td>
               <td>{p.city}</td>
               <td className="text-xs">{p.type === 'referral' ? `${p.leads} leads · ${p.commission_rate}%` : `${p.requests} orders`}</td>
@@ -102,7 +102,7 @@ export default function Partners() {
                 </>}
                 <WhatsAppSend to={p.phone} name={p.name} partyType="partner" partyId={p.id} refNo={`Partner #${p.id}`}
                   purpose={p.status === 'approved' ? 'partner_approved' : 'partner_update'}
-                  vars={{ partner_type: p.type === 'referral' ? 'Referral' : 'White-Label', status: String(p.status).replace(/_/g, ' ') }} />
+                  vars={{ partner_type: p.program === 'coworking' ? 'Co-Working Space' : p.type === 'referral' ? 'Referral' : 'White-Label', status: String(p.status).replace(/_/g, ' ') }} />
                 <button onClick={() => setViewId(p.id)} className="btn-ghost btn-sm" title="View"><Eye className="h-4 w-4" /></button>
               </td>
             </tr>

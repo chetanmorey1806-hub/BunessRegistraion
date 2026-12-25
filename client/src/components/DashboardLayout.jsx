@@ -84,7 +84,7 @@ export default function DashboardLayout({ nav, title, loginPath, headerExtra }) 
             {headerExtra}
             <div className="min-w-0 text-right">
               <p className={`truncate text-sm font-semibold text-slate-900 sm:max-w-none ${headerExtra ? 'max-w-[26vw]' : 'max-w-[45vw]'}`}>{user?.name}</p>
-              <p className="text-xs text-slate-500">{user?.role === 'partner' ? (user.type === 'referral' ? 'Referral Partner' : 'White-Label Partner') : user?.role === 'customer' ? 'Customer' : 'Administrator'}</p>
+              <p className="text-xs text-slate-500">{user?.role === 'partner' ? (user.program === 'coworking' ? 'Co-Working Partner' : user.type === 'referral' ? 'Referral Partner' : 'White-Label Partner') : user?.role === 'customer' ? 'Customer' : 'Administrator'}</p>
             </div>
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
               {user?.name?.[0]?.toUpperCase()}

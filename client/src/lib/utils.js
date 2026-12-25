@@ -1,15 +1,15 @@
 import {
   Building2, Users, User, Handshake, Store, Receipt, FileSpreadsheet, Calculator, Percent,
   ShieldCheck, BookOpen, BadgeCheck, Award, Utensils, Globe, FileText, Landmark, Scale, Briefcase,
+  Rocket, TrendingUp, PieChart, ClipboardCheck, Banknote, MapPin,
 } from 'lucide-react';
 
 export const ICONS = {
   Building2, Users, User, Handshake, Store, Receipt, FileSpreadsheet, Calculator, Percent,
   ShieldCheck, BookOpen, BadgeCheck, Award, Utensils, Globe, FileText, Landmark, Scale, Briefcase,
+  Rocket, TrendingUp, PieChart, ClipboardCheck, Banknote, MapPin,
 };
 export const iconFor = (name) => ICONS[name] || FileText;
-
-export const CATEGORIES = ['Business Registration', 'Taxation', 'Compliance', 'Licenses & IP'];
 
 export const inr = (n) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(n || 0));
@@ -52,6 +52,7 @@ const STATUS_COLORS = {
   // types
   referral: 'bg-brand-100 text-brand-700',
   whitelabel: 'bg-accent-400/25 text-amber-800',
+  coworking: 'bg-teal-100 text-teal-700',
   urgent: 'bg-red-100 text-red-700',
   normal: 'bg-slate-100 text-slate-600',
 };

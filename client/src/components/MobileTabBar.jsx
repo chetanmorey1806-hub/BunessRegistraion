@@ -7,7 +7,7 @@ const TABS = [
   { to: '/', label: 'Home', icon: Home, match: (p) => p === '/' },
   { to: '/services', label: 'Services', icon: LayoutGrid, match: (p) => p.startsWith('/services') },
   null, // centre slot: WhatsApp button
-  { to: '/referral-partner', label: 'Partner', icon: Handshake, match: (p) => /^\/(referral-partner|white-label-partner|partner)/.test(p) },
+  { to: '/referral-partner', label: 'Partner', icon: Handshake, match: (p) => /^\/(co-working-partner|referral-partner|white-label-partner|partner)/.test(p) },
   { to: '/contact', label: 'Contact', icon: Phone, match: (p) => p.startsWith('/contact') || p.startsWith('/about') },
 ];
 

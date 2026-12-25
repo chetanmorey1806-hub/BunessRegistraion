@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { MapPin, Phone, Mail, Clock, Facebook, Instagram, Linkedin } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
+import { topServices } from '../lib/categories';
 import Logo from './Logo';
 
 export default function Footer() {
@@ -23,7 +24,7 @@ export default function Footer() {
         <div>
           <h3 className="mb-4 font-semibold text-white">Popular Services</h3>
           <ul className="space-y-2 text-sm">
-            {services.slice(0, 6).map((s) => (
+            {topServices(services, 1).map((s) => (
               <li key={s.slug}><Link to={`/services/${s.slug}`} className="hover:text-white">{s.title}</Link></li>
             ))}
           </ul>
@@ -34,6 +35,7 @@ export default function Footer() {
           <ul className="space-y-2 text-sm">
             <li><Link to="/about" className="hover:text-white">About Us</Link></li>
             <li><Link to="/services" className="hover:text-white">All Services</Link></li>
+            <li><Link to="/co-working-partner" className="hover:text-white">Co-Working Space Partnership</Link></li>
             <li><Link to="/referral-partner" className="hover:text-white">Referral Partnership</Link></li>
             <li><Link to="/white-label-partner" className="hover:text-white">White-Label Partnership</Link></li>
             <li><Link to="/articles" className="hover:text-white">Articles & Guides</Link></li>

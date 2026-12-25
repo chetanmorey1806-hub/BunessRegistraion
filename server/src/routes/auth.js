@@ -62,7 +62,7 @@ router.post('/partner/login', loginLimiter, ah(async (req, res) => {
   }
   if (p.status === 'pending') throw new HttpError(403, 'Your application is under review. You can log in once it is approved.');
   if (p.status !== 'approved') throw new HttpError(403, 'Your partner account is not active. Please contact RegisterNow.');
-  const user = { id: p.id, role: 'partner', type: p.type, name: p.name, email: p.email };
+  const user = { id: p.id, role: 'partner', type: p.type, program: p.program || null, name: p.name, email: p.email };
   res.json({ token: signToken(user), user });
 }));
 
@@ -101,7 +101,7 @@ router.post('/google', loginLimiter, ah(async (req, res) => {
   }
   if (p.status === 'pending') throw new HttpError(403, 'Your application is under review. You can log in once it is approved.');
   if (p.status !== 'approved') throw new HttpError(403, 'Your partner account is not active. Please contact RegisterNow.');
-  const user = { id: p.id, role: 'partner', type: p.type, name: p.name, email: p.email };
+  const user = { id: p.id, role: 'partner', type: p.type, program: p.program || null, name: p.name, email: p.email };
   res.json({ token: signToken(user), user });
 }));
 

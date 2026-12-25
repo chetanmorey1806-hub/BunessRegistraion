@@ -15,6 +15,7 @@ import Services from './pages/Services';
 import ServiceDetail from './pages/ServiceDetail';
 import ReferralPartner from './pages/ReferralPartner';
 import WhiteLabelPartner from './pages/WhiteLabelPartner';
+import CoWorkingPartner from './pages/CoWorkingPartner';
 import PartnerRegister from './pages/PartnerRegister';
 import Contact from './pages/Contact';
 import Login from './pages/Login';
@@ -103,6 +104,7 @@ export default function App() {
             <Route path="/services/:slug" element={<ServiceDetail />} />
             <Route path="/referral-partner" element={<ReferralPartner />} />
             <Route path="/white-label-partner" element={<WhiteLabelPartner />} />
+            <Route path="/co-working-partner" element={<CoWorkingPartner />} />
             <Route path="/partner/register" element={<PartnerRegister />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/articles" element={<Articles />} />

@@ -3,7 +3,7 @@ import { api } from '../lib/api';
 
 // Fallback values so the site renders even before the API responds.
 const DEFAULT_CONTENT = {
-  hero_title: 'Start, Register & Grow Your Business — The Right Way',
+  hero_title: 'Start. Register. Manage. Grow. — Everything Your Business Needs, All in One Place.',
   hero_subtitle: 'Company registration, GST, income tax and compliance services handled end-to-end by experienced professionals. Fast, transparent and 100% online.',
   phone: '+91 98765 43210',
   whatsapp: '919876543210',

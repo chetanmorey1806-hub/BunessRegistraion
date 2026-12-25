@@ -1,12 +1,51 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, MessageCircle, ArrowRight } from 'lucide-react';
+import { Search, MessageCircle, ArrowRight, ChevronRight } from 'lucide-react';
 import { useSite, whatsappLink } from '../context/SiteContext';
 import { reveal } from '../components/motion';
 import { Seo, PageLoader, Empty } from '../components/ui';
 import PageHero from '../components/PageHero';
 import ServiceCard from '../components/ServiceCard';
-import { CATEGORIES } from '../lib/utils';
+import { CATEGORIES, SERVICE_CATEGORIES, categoryInfo } from '../lib/categories';
+import { iconFor } from '../lib/utils';
+
+/** Category name, tagline and sub tagline. */
+function CategoryHeading({ info, count }) {
+  const Icon = info.icon;
+  return (
+    <div className="flex items-start gap-4">
+      <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-lg ${info.theme.grad}`}><Icon className="h-7 w-7" /></span>
+      <div className="min-w-0">
+        <p className={`text-xs font-bold uppercase tracking-wider ${info.theme.soft.split(' ')[1]}`}>{info.name} · {count} services</p>
+        <h2 className="mt-1 text-xl font-extrabold leading-tight sm:text-2xl">{info.tagline}</h2>
+        <p className="mt-1 text-sm text-slate-500">{info.text}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Overview card: one category with links to all its sub-services. */
+function CategoryPanel({ info, services, onOpen }) {
+  return (
+    <section className="card flex h-full flex-col p-5 sm:p-7">
+      <CategoryHeading info={info} count={services.length} />
+      <ul className="mt-5 grid flex-1 content-start gap-x-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
+        {services.map((s) => {
+          const Icon = iconFor(s.icon);
+          return (
+            <li key={s.slug}>
+              <Link to={`/services/${s.slug}`} className="group flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-brand-50 hover:text-brand-700">
+                <Icon className="h-4 w-4 shrink-0 text-brand-600" /><span className="min-w-0 flex-1">{s.title}</span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <button type="button" onClick={onOpen} className="btn-outline btn-sm group mt-5 self-start">View details <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></button>
+    </section>
+  );
+}
 
 export default function Services() {
   const { services, loading, content } = useSite();
@@ -17,28 +56,38 @@ export default function Services() {
 
   const list = useMemo(() => services.filter((s) =>
     (cat === 'All' || s.category === cat) &&
-    (!term || `${s.title} ${s.short_desc}`.toLowerCase().includes(term.toLowerCase())),
+    (!term || `${s.title} ${s.short_desc} ${s.category}`.toLowerCase().includes(term.toLowerCase())),
   ), [services, cat, term]);
+  const overview = cat === 'All' && !term;
+  const openCategory = (c) => { setCat(c); document.getElementById('service-list')?.scrollIntoView({ behavior: 'smooth' }); };
 
   return (
     <>
-      <Seo title="Our Services" description="Company registration, LLP, GST registration & returns, income tax, TDS, ROC compliance, trademark, FSSAI, IEC and more — all online with RegisterNow." path="/services" />
+      <Seo title="Our Services" description="Business registration, GST, income tax, accounting, ROC compliance, licences, startup services and audit — all online with RegisterNow." path="/services" />
       <PageHero eyebrow="Services" title="Business registration, taxation & compliance services" subtitle="Choose from our full range of professional services, delivered online by qualified experts." crumbs={[{ label: 'Services' }]} image="/images/services-hero.jpg" />
 
-      <section className="section bg-soft">
+      <section id="service-list" className="section scroll-mt-16 bg-soft">
         <div className="container-x">
-          <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
               {['All', ...CATEGORIES].map((c) => (
                 <button key={c} onClick={() => setCat(c)} className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition duration-300 ${cat === c ? 'scale-105 bg-brand-600 text-white shadow-lg shadow-brand-600/25' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:text-brand-700'}`}>{c}</button>
               ))}
             </div>
-            <div className="relative w-full lg:w-72">
+            <div className="relative w-full shrink-0 lg:w-72">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input className="input pl-9" placeholder="Search services…" value={term} onChange={(e) => setTerm(e.target.value)} aria-label="Search services" />
             </div>
           </div>
-          {loading ? <PageLoader /> : list.length ? (
+          {cat !== 'All' && <div className="mb-8"><CategoryHeading info={categoryInfo(cat)} count={services.filter((s) => s.category === cat).length} /></div>}
+          {loading ? <PageLoader /> : overview && list.length ? (
+            <div className="grid gap-6 lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2">
+              {SERVICE_CATEGORIES.map((c) => {
+                const items = list.filter((s) => s.category === c.name);
+                return items.length > 0 && <CategoryPanel key={c.name} info={c} services={items} onOpen={() => openCategory(c.name)} />;
+              })}
+            </div>
+          ) : list.length ? (
             <div key={cat + term} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((s, i) => <div key={s.slug} className="svc-in" style={{ animationDelay: `${Math.min(i, 8) * 70}ms` }}><ServiceCard service={s} index={i} /></div>)}
             </div>

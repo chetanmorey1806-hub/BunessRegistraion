@@ -2,11 +2,10 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Send, Layers, Phone, MessageSquareText } from 'lucide-react';
 import { api, errMsg } from '../../lib/api';
-import { useSite } from '../../context/SiteContext';
+import ServiceOptions from '../../components/ServiceOptions';
 import { Field, Spinner } from '../../components/ui';
 
 export default function NewRequestForm({ needPhone, onDone, initialService = '' }) {
-  const { services } = useSite();
   const [form, setForm] = useState({ service: initialService, message: '', phone: '' });
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -27,7 +26,7 @@ export default function NewRequestForm({ needPhone, onDone, initialService = '' 
       <Field label="Which service do you need?" required icon={Layers}>
         <select className="input" value={form.service} onChange={set('service')} required>
           <option value="">Choose a service…</option>
-          {services.map((s) => <option key={s.slug}>{s.title}</option>)}
+          <ServiceOptions />
           <option>Other / not sure</option>
         </select>
       </Field>

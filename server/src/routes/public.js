@@ -68,7 +68,7 @@ router.post('/enquiries', formLimiter, ah(async (req, res) => {
   const data = {
     name: clean(b.name), email: clean(b.email) || null, phone: clean(b.phone),
     service: clean(b.service) || null, message: clean(b.message) || null,
-    source: ['contact', 'service', 'home', 'whatsapp', 'partner-page'].includes(b.source) ? b.source : 'contact',
+    source: ['contact', 'service', 'home', 'whatsapp', 'partner-page', 'coworking'].includes(b.source) ? b.source : 'contact',
   };
   const r = await q('INSERT INTO enquiries SET ?', [data]);
   notifyAdmin(`New enquiry from ${data.name}`, detailsTable({ Name: data.name, Phone: data.phone, Email: data.email, Service: data.service, Message: data.message, Source: data.source }));
@@ -78,19 +78,23 @@ router.post('/enquiries', formLimiter, ah(async (req, res) => {
 // Partner application (referral / white-label)
 router.post('/partners/register', formLimiter, ah(async (req, res) => {
   const b = req.body;
-  if (!['referral', 'whitelabel'].includes(b.type)) throw new HttpError(400, 'Please choose a partnership type.');
+  if (!['referral', 'whitelabel', 'coworking'].includes(b.type)) throw new HttpError(400, 'Please choose a partnership type.');
+  // Co-working spaces are referral partners with their own program label.
+  const program = b.type === 'coworking' ? 'coworking' : null;
+  const type = program ? 'referral' : b.type;
   required(b, { name: 'Full name', email: 'Email', phone: 'Phone', city: 'City', password: 'Password' });
   checkEmail(b.email);
   checkPhone(b.phone);
   if (String(b.password).length < 6) throw new HttpError(400, 'Password must be at least 6 characters.');
   if (b.type === 'whitelabel') required(b, { company: 'Firm / company name' });
+  if (program) required(b, { company: 'Co-working space name' });
 
   const email = clean(b.email).toLowerCase();
   if (await one('SELECT id FROM partners WHERE email = ?', [email])) {
     throw new HttpError(409, 'An application with this email already exists. Please log in instead.');
   }
   const data = {
-    type: b.type, name: clean(b.name), email, phone: clean(b.phone),
+    type, program, name: clean(b.name), email, phone: clean(b.phone),
     company: clean(b.company) || null, profession: clean(b.profession) || null,
     city: clean(b.city), state: clean(b.state) || null, address: clean(b.address) || null,
     gst_number: clean(b.gst_number) || null, pan_number: clean(b.pan_number) || null,
@@ -99,7 +103,7 @@ router.post('/partners/register', formLimiter, ah(async (req, res) => {
     password_hash: await bcrypt.hash(String(b.password), 10),
   };
   const r = await q('INSERT INTO partners SET ?', [data]);
-  const label = b.type === 'referral' ? 'Referral' : 'White-Label';
+  const label = program ? 'Co-Working Space' : type === 'referral' ? 'Referral' : 'White-Label';
   notifyAdmin(`New ${label} partner application: ${data.name}`, detailsTable({ Name: data.name, Email: data.email, Phone: data.phone, Company: data.company, City: data.city, Profession: data.profession }));
   sendMail({
     to: email,

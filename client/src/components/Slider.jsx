@@ -48,6 +48,13 @@ function Arrow({ dir, onClick, className = '' }) {
   );
 }
 
+/** "Headline — supporting line": the part after the dash goes on its own smaller line. */
+function HeroTitle({ text = '' }) {
+  const [main, ...rest] = String(text).split(' — ');
+  if (!rest.length) return text;
+  return <>{main} <span className="mt-4 block text-2xl font-bold leading-snug text-accent-400 sm:text-3xl">{rest.join(' — ')}</span></>;
+}
+
 /**
  * Full-width hero slider with cross-fading background photos (slow zoom),
  * animated captions, arrows, dots and an autoplay progress bar.
@@ -78,7 +85,7 @@ export function HeroSlider({ slides, aside, interval = 6500 }) {
               <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-400 backdrop-blur">
                 {s.icon && <s.icon className="h-3.5 w-3.5" />} {s.eyebrow}
               </span>
-              <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] text-white sm:text-5xl lg:text-6xl">{s.title}</h1>
+              <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] text-white sm:text-5xl lg:text-6xl"><HeroTitle text={s.title} /></h1>
               <p className="mt-5 max-w-xl text-base text-brand-100 md:text-lg">{s.text}</p>
               {s.points && (
                 <ul className="mt-6 grid max-w-lg grid-cols-2 gap-2.5 text-sm text-brand-100">

@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { Plus } from 'lucide-react';
 import { api, errMsg } from '../../lib/api';
 import { useFetch } from '../../lib/useFetch';
-import { useSite } from '../../context/SiteContext';
+import ServiceOptions from '../../components/ServiceOptions';
 import { PageHeader, PageLoader, Empty, StatusBadge, Modal, Field, Spinner } from '../../components/ui';
 import { LEAD_STATUSES, fmtDate, humanize, inr } from '../../lib/utils';
 
@@ -14,7 +14,6 @@ export default function Leads() {
   const [params, setParams] = useSearchParams();
   const [status, setStatus] = useState('');
   const { data, loading, reload } = useFetch('/partner/leads', { status }, []);
-  const { services } = useSite();
   const [form, setForm] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
   const open = params.get('new') === '1';
@@ -73,7 +72,7 @@ export default function Leads() {
           <Field label="Service required" required className="sm:col-span-2">
             <select className="input" value={form.service} onChange={set('service')} required>
               <option value="">Select service</option>
-              {services.map((s) => <option key={s.slug}>{s.title}</option>)}
+              <ServiceOptions />
               <option>Other</option>
             </select>
           </Field>

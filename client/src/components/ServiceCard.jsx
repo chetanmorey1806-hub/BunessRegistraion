@@ -2,22 +2,14 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock } from 'lucide-react';
 import { iconFor, inr } from '../lib/utils';
-
-// Colour theme per service category
-export const CATEGORY_THEME = {
-  'Business Registration': { grad: 'from-brand-500 to-brand-700', glow: '31 86 184', soft: 'bg-brand-50 text-brand-700' },
-  Taxation: { grad: 'from-emerald-400 to-emerald-600', glow: '16 185 129', soft: 'bg-emerald-50 text-emerald-700' },
-  Compliance: { grad: 'from-violet-500 to-fuchsia-600', glow: '139 92 246', soft: 'bg-violet-50 text-violet-700' },
-  'Licenses & IP': { grad: 'from-amber-400 to-orange-500', glow: '245 158 11', soft: 'bg-amber-50 text-amber-700' },
-};
-const themeFor = (c) => CATEGORY_THEME[c] || CATEGORY_THEME['Business Registration'];
+import { categoryInfo } from '../lib/categories';
 
 const finePointer = () => typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
   && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function ServiceCard({ service, index }) {
   const Icon = iconFor(service.icon);
-  const t = themeFor(service.category);
+  const t = categoryInfo(service.category).theme;
   const ref = useRef(null);
 
   // Spotlight + gentle 3D tilt that follows the mouse (desktop only)

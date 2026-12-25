@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
-  X, Phone, ChevronDown, UserCircle2, Home, Info, LayoutGrid, Handshake, Layers, UserPlus, Mail,
+  X, Phone, ChevronDown, UserCircle2, Home, Info, LayoutGrid, Handshake, Layers, UserPlus, Mail, Building,
   ChevronRight, Clock, Newspaper, LogIn, LayoutDashboard, ArrowRight, CalendarDays, Calculator,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -15,8 +15,9 @@ const links = [
   { to: '/about', label: 'About Us' },
   { to: '/services', label: 'Services' },
   {
-    label: 'Partner With Us',
+    label: 'Partnerships',
     children: [
+      { to: '/co-working-partner', label: 'Co-Working Space Partnership', desc: 'Exclusive partner for your members' },
       { to: '/referral-partner', label: 'Referral Partnership', desc: 'Refer clients & earn commission' },
       { to: '/white-label-partner', label: 'White-Label Partnership', desc: 'Offer our services under your brand' },
       { to: '/partner/register', label: 'Become a Partner', desc: 'Apply in 2 minutes' },
@@ -42,6 +43,7 @@ const MOBILE_LINKS = [
   { to: '/', label: 'Home', icon: Home, tone: 'from-brand-500 to-brand-700' },
   { to: '/about', label: 'About Us', icon: Info, tone: 'from-sky-400 to-sky-600' },
   { to: '/services', label: 'Services', icon: LayoutGrid, tone: 'from-violet-500 to-violet-700' },
+  { to: '/co-working-partner', label: 'Co-Working Space Partnership', icon: Building, tone: 'from-teal-400 to-emerald-600' },
   { to: '/referral-partner', label: 'Referral Partnership', icon: Handshake, tone: 'from-emerald-400 to-emerald-600' },
   { to: '/white-label-partner', label: 'White-Label Partnership', icon: Layers, tone: 'from-amber-400 to-orange-500' },
   { to: '/partner/register', label: 'Become a Partner', icon: UserPlus, tone: 'from-pink-500 to-rose-600' },

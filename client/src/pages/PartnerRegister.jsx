@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { CheckCircle2, Handshake, Layers, User, Mail, Phone, Briefcase, Building2, MapPin, Map as MapIcon, CreditCard, Receipt, Home, Lock, Check, Send } from 'lucide-react';
+import { CheckCircle2, Handshake, Layers, Building, User, Mail, Phone, Briefcase, Building2, MapPin, Map as MapIcon, CreditCard, Receipt, Home, Lock, Check, Send } from 'lucide-react';
 import { api, errMsg } from '../lib/api';
 import { Seo, Spinner, Field, PasswordInput, SuccessTick } from '../components/ui';
 import { PasswordStrength } from './CustomerRegister';
@@ -11,7 +11,8 @@ const STATES = ['Andhra Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Delhi', 'Go
 
 export default function PartnerRegister() {
   const [params] = useSearchParams();
-  const [type, setType] = useState(params.get('type') === 'whitelabel' ? 'whitelabel' : 'referral');
+  const [type, setType] = useState(['whitelabel', 'coworking'].includes(params.get('type')) ? params.get('type') : 'referral');
+  const needsCompany = type !== 'referral';
   const [form, setForm] = useState({ name: params.get('name') || '', email: params.get('email') || '', phone: '', company: '', profession: '', city: '', state: '', address: '', gst_number: '', pan_number: '', experience_years: '', message: '', password: '', confirm: '' });
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -54,13 +55,14 @@ export default function PartnerRegister() {
             <form onSubmit={submit} className="card form-card animate-fade-up space-y-8 p-5 sm:p-6 md:p-10">
               <div>
                 <h2 className="step-title mb-5 text-lg font-bold"><span className="step-num">1</span>Choose partnership type</h2>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
                   {[
+                    { v: 'coworking', icon: Building, t: 'Co-Working Space Partner', d: 'Be the exclusive business-services partner for your members.' },
                     { v: 'referral', icon: Handshake, t: 'Referral Partner', d: 'Refer clients and earn commission on conversions.' },
                     { v: 'whitelabel', icon: Layers, t: 'White-Label Partner', d: 'Offer our services to your clients under your own brand.' },
                   ].map(({ v, icon: Icon, t, d }) => (
                     <button type="button" key={v} onClick={() => setType(v)}
-                      className={`field-in relative flex gap-4 rounded-2xl border-2 p-4 text-left transition duration-300 sm:p-5 ${type === v ? 'border-brand-600 bg-brand-50 shadow-lg shadow-brand-600/10' : 'border-slate-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md'}`}>
+                      className={`field-in relative flex gap-4 rounded-2xl border-2 p-4 text-left transition duration-300 sm:flex-col sm:gap-3 sm:p-5 ${type === v ? 'border-brand-600 bg-brand-50 shadow-lg shadow-brand-600/10' : 'border-slate-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md'}`}>
                       <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition duration-300 ${type === v ? 'scale-110 bg-brand-600 text-white shadow-lg shadow-brand-600/30' : 'bg-slate-100 text-slate-400'}`}><Icon className="h-6 w-6" /></span>
                       <span className="pr-6"><span className="block font-bold text-slate-900">{t}</span><span className="text-sm text-slate-500">{d}</span></span>
                       <span className={`absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full transition duration-300 ${type === v ? 'scale-100 bg-brand-600 text-white' : 'scale-0'}`}><Check className="h-4 w-4" /></span>
@@ -78,10 +80,10 @@ export default function PartnerRegister() {
                   <Field label="Profession" icon={Briefcase}>
                     <select className="input" value={form.profession} onChange={set('profession')}>
                       <option value="">Select</option>
-                      {['Chartered Accountant', 'Company Secretary', 'Tax Consultant', 'Advocate', 'Business Consultant', 'Agent / DSA', 'Other'].map((p) => <option key={p}>{p}</option>)}
+                      {['Co-Working Space Operator', 'Chartered Accountant', 'Company Secretary', 'Tax Consultant', 'Advocate', 'Business Consultant', 'Agent / DSA', 'Other'].map((p) => <option key={p}>{p}</option>)}
                     </select>
                   </Field>
-                  <Field label="Firm / company name" required={type === 'whitelabel'} icon={Building2}><input className="input" value={form.company} onChange={set('company')} required={type === 'whitelabel'} /></Field>
+                  <Field label={type === 'coworking' ? 'Co-working space name' : 'Firm / company name'} required={needsCompany} icon={Building2}><input className="input" value={form.company} onChange={set('company')} required={needsCompany} /></Field>
                   <Field label="Years of experience"><input className="input" type="number" min="0" max="60" value={form.experience_years} onChange={set('experience_years')} /></Field>
                   <Field label="City" required icon={MapPin}><input className="input" value={form.city} onChange={set('city')} required /></Field>
                   <Field label="State" icon={MapIcon}>

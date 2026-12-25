@@ -2,11 +2,10 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Send, User, Phone, Mail, Layers, MessageSquareText, ShieldCheck, RotateCcw } from 'lucide-react';
 import { api, errMsg } from '../lib/api';
-import { useSite } from '../context/SiteContext';
+import ServiceOptions from './ServiceOptions';
 import { Spinner, InputIcon, SuccessTick } from './ui';
 
-export default function EnquiryForm({ source = 'contact', defaultService = '', compact = false, title }) {
-  const { services } = useSite();
+export default function EnquiryForm({ source = 'contact', defaultService = '', compact = false, title, hideService = false, submitLabel = 'Get Free Consultation', messagePlaceholder = 'How can we help you?' }) {
   const empty = { name: '', phone: '', email: '', service: defaultService, message: '' };
   const [form, setForm] = useState(empty);
   const [busy, setBusy] = useState(false);
@@ -48,20 +47,20 @@ export default function EnquiryForm({ source = 'contact', defaultService = '', c
       <div className={`grid gap-3.5 sm:gap-4 ${compact ? '' : 'sm:grid-cols-2'}`}>
         <InputIcon icon={User} className="field-in"><input className="input" placeholder="Full name *" value={form.name} onChange={set('name')} required autoComplete="name" aria-label="Full name" /></InputIcon>
         <InputIcon icon={Phone} className="field-in"><input className="input" placeholder="Mobile number *" type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} required pattern="[0-9+][0-9 \-]{7,18}" title="Please enter a valid mobile number" autoComplete="tel" aria-label="Mobile number" /></InputIcon>
-        <InputIcon icon={Mail} className="field-in"><input className="input" placeholder="Email address" type="email" value={form.email} onChange={set('email')} autoComplete="email" aria-label="Email" /></InputIcon>
-        <InputIcon icon={Layers} className="field-in">
+        <InputIcon icon={Mail} className={`field-in ${hideService && !compact ? 'sm:col-span-2' : ''}`}><input className="input" placeholder="Email address" type="email" value={form.email} onChange={set('email')} autoComplete="email" aria-label="Email" /></InputIcon>
+        {!hideService && <InputIcon icon={Layers} className="field-in">
           <select className="input" value={form.service} onChange={set('service')} aria-label="Service">
             <option value="">Select a service</option>
-            {services.map((s) => <option key={s.slug} value={s.title}>{s.title}</option>)}
+            <ServiceOptions />
             <option value="Other">Other / Not sure</option>
           </select>
-        </InputIcon>
+        </InputIcon>}
       </div>
       {!compact && (
-        <InputIcon icon={MessageSquareText} top className="field-in"><textarea className="input min-h-28" placeholder="How can we help you?" value={form.message} onChange={set('message')} aria-label="Message" /></InputIcon>
+        <InputIcon icon={MessageSquareText} top className="field-in"><textarea className="input min-h-28" placeholder={messagePlaceholder} value={form.message} onChange={set('message')} aria-label="Message" /></InputIcon>
       )}
       <button className="btn-primary field-in group w-full py-3" disabled={busy}>
-        {busy ? <Spinner /> : <Send className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-1" />} {busy ? 'Sending…' : 'Get Free Consultation'}
+        {busy ? <Spinner /> : <Send className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-1" />} {busy ? 'Sending…' : submitLabel}
       </button>
       <p className="field-in flex items-center justify-center gap-1.5 text-xs text-slate-400"><ShieldCheck className="h-3.5 w-3.5 text-emerald-500" /> We respect your privacy. No spam, ever.</p>
     </form>

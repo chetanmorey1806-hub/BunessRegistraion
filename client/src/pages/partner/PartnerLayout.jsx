@@ -18,5 +18,5 @@ export default function PartnerLayout() {
     { to: '/partner/support', label: 'Support & Enquiries', short: 'Support', icon: LifeBuoy },
     { to: '/partner/profile', label: 'Profile & Bank', icon: UserCog },
   ];
-  return <DashboardLayout nav={nav} title={user?.type === 'referral' ? 'Referral Partner Portal' : 'White-Label Partner Portal'} loginPath="/partner/login" />;
+  return <DashboardLayout nav={nav} title={user?.program === 'coworking' ? 'Co-Working Partner Portal' : user?.type === 'referral' ? 'Referral Partner Portal' : 'White-Label Partner Portal'} loginPath="/partner/login" />;
 }

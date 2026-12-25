@@ -10,6 +10,7 @@ import { SectionHeading } from '../components/PageHero';
 import ServicesShowcase from '../components/ServicesShowcase';
 import EnquiryForm from '../components/EnquiryForm';
 import { iconFor } from '../lib/utils';
+import { SERVICE_CATEGORIES, categoryLink, topServices } from '../lib/categories';
 import { reveal, CountUp, RotatingWord, Blobs, SwipeHint } from '../components/motion';
 import { HeroSlider, TestimonialSlider } from '../components/Slider';
 
@@ -33,13 +34,6 @@ const TESTIMONIALS = [
   { name: 'Rahul Mehta', role: 'Chartered Accountant, Partner', photo: '/images/person-2.jpg', text: 'The white-label program lets me offer company registration to my clients under my own brand. Turnaround is fast and the portal is easy to use.' },
   { name: 'Sameer Khan', role: 'Owner, SK Traders', photo: '/images/person-3.jpg', text: 'GST registration and monthly returns are now completely hassle-free. Very responsive team and reasonable fees.' },
   { name: 'Kavita Rao', role: 'Co-founder, GreenLeaf Foods', photo: '/images/person-4.jpg', text: 'From FSSAI licence to trademark filing, RegisterNow handled everything for our food brand. Clear pricing and genuinely helpful experts.' },
-];
-
-const CATEGORY_TILES = [
-  { name: 'Business Registration', image: '/images/slide-registration.jpg', icon: Building2, text: 'Pvt Ltd, LLP, OPC, firms' },
-  { name: 'Taxation', image: '/images/slide-tax.jpg', icon: IndianRupee, text: 'GST, ITR & TDS filing' },
-  { name: 'Compliance', image: '/images/banner-analytics.jpg', icon: ShieldCheck, text: 'ROC filings & accounting' },
-  { name: 'Licenses & IP', image: '/images/cat-licenses.jpg', icon: Award, text: 'Trademark, FSSAI, IEC' },
 ];
 
 const ROTATING = ['Private Limited Company', 'GST Registration', 'Trademark', 'LLP', 'Income Tax Return', 'FSSAI License'];
@@ -135,7 +129,7 @@ export default function Home() {
       />
 
       {/* Running services strip */}
-      <ServiceMarquee services={services} />
+      <ServiceMarquee services={topServices(services, 2)} />
 
       {/* Stats */}
       <section className="bg-white">
@@ -155,17 +149,17 @@ export default function Home() {
       <section className="section pt-4 md:pt-8">
         <div className="container-x">
           <div {...reveal()}><SectionHeading eyebrow="Browse by category" title="Find the right service in seconds" /></div>
-          <div className="snap-row sm:grid-cols-2 lg:grid-cols-4">
-            {CATEGORY_TILES.map((c, i) => {
+          <div className="snap-row sm:grid-cols-2 lg:grid-cols-3">
+            {SERVICE_CATEGORIES.map((c, i) => {
               const count = services.filter((s) => s.category === c.name).length;
               return (
-                <Link key={c.name} to={`/services?category=${encodeURIComponent(c.name)}`} {...reveal(i * 100, 'zoom', 'group relative block h-72 overflow-hidden rounded-3xl shadow-lg shadow-brand-900/10 sm:h-80')}>
+                <Link key={c.name} to={categoryLink(c.name)} {...reveal((i % 3) * 100, 'zoom', 'group relative block h-72 overflow-hidden rounded-3xl shadow-lg shadow-brand-900/10 sm:h-80 sm:max-lg:last:odd:col-span-2')}>
                   <img src={c.image} alt={c.name} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" loading="lazy" />
                   <div className="absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-950/40 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-5 text-white">
                     <span className="mb-3 inline-flex rounded-xl bg-white/15 p-2.5 backdrop-blur transition duration-500 group-hover:-translate-y-1 group-hover:bg-accent-500"><c.icon className="h-5 w-5" /></span>
-                    <h3 className="text-xl font-bold text-white">{c.name}</h3>
-                    <p className="mt-1 text-sm text-brand-100">{c.text}</p>
+                    <h3 className="text-lg font-bold leading-snug text-white">{c.name}</h3>
+                    <p className="mt-1 text-sm text-brand-100">{c.tagline}</p>
                     <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-accent-400">{count} services <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1.5" /></p>
                   </div>
                 </Link>

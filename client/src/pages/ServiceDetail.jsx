@@ -8,14 +8,8 @@ import PageHero from '../components/PageHero';
 import EnquiryForm from '../components/EnquiryForm';
 import ServiceCard from '../components/ServiceCard';
 import { inr } from '../lib/utils';
+import { categoryInfo, categoryLink } from '../lib/categories';
 import NotFound from './NotFound';
-
-const CATEGORY_IMAGES = {
-  'Business Registration': '/images/slide-registration.jpg',
-  Taxation: '/images/slide-tax.jpg',
-  Compliance: '/images/cat-compliance.jpg',
-  'Licenses & IP': '/images/cat-licenses.jpg',
-};
 import { reveal } from '../components/motion';
 
 export default function ServiceDetail() {
@@ -39,7 +33,7 @@ export default function ServiceDetail() {
   return (
     <>
       <Seo title={service.title} description={service.short_desc} path={`/services/${service.slug}`} />
-      <PageHero eyebrow={service.category} title={service.title} subtitle={service.short_desc} crumbs={[{ label: 'Services', to: '/services' }, { label: service.title }]} image={CATEGORY_IMAGES[service.category]}>
+      <PageHero eyebrow={service.category} title={service.title} subtitle={service.short_desc} crumbs={[{ label: 'Services', to: '/services' }, { label: service.category, to: categoryLink(service.category) }, { label: service.title }]} image={categoryInfo(service.category).image}>
         <div className="mt-8 flex flex-wrap gap-3 text-sm">
           {service.price_from && <span className="flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2"><IndianRupee className="h-4 w-4 text-accent-400" /> Starting at <b>{inr(service.price_from)}</b></span>}
           {service.timeline && <span className="flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2"><Clock className="h-4 w-4 text-accent-400" /> {service.timeline}</span>}
