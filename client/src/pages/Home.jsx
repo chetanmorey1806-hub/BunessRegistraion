@@ -71,10 +71,10 @@ export default function Home() {
   const { content, services } = useSite();
 
   const stats = [
-    { label: 'Happy Clients', value: content.stat_clients, icon: Users },
-    { label: 'Services Offered', value: content.stat_services, icon: Layers },
-    { label: 'Business Partners', value: content.stat_partners, icon: Handshake },
-    { label: 'Cities Served', value: content.stat_cities, icon: Building2 },
+    { label: 'Happy Clients', value: content.stat_clients, icon: Users, grad: 'from-brand-500 to-brand-700', glow: '31 86 184' },
+    { label: 'Services Offered', value: content.stat_services, icon: Layers, grad: 'from-violet-500 to-fuchsia-600', glow: '139 92 246' },
+    { label: 'Business Partners', value: content.stat_partners, icon: Handshake, grad: 'from-amber-400 to-orange-500', glow: '245 158 11' },
+    { label: 'Cities Served', value: content.stat_cities, icon: Building2, grad: 'from-emerald-400 to-emerald-600', glow: '16 185 129' },
   ];
 
   return (
@@ -132,13 +132,16 @@ export default function Home() {
       <ServiceMarquee services={topServices(services, 2)} />
 
       {/* Stats */}
-      <section className="bg-white">
-        <div className="container-x grid grid-cols-2 gap-x-4 gap-y-6 py-10 md:grid-cols-4 md:gap-6 md:py-12">
-          {stats.map(({ label, value, icon: Icon }, i) => (
-            <div key={label} {...reveal(i * 100)}>
-              <div className="group flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
-                <div className="icon-pop rounded-xl bg-brand-50 p-3 text-brand-600 group-hover:rotate-6 group-hover:bg-brand-600 group-hover:text-white"><Icon className="h-6 w-6" /></div>
-                <div><p className="text-2xl font-extrabold text-slate-900 md:text-3xl"><CountUp value={value} /></p><p className="text-sm text-slate-500">{label}</p></div>
+      <section className="bg-soft">
+        <div className="container-x grid grid-cols-2 gap-3 py-10 sm:gap-5 md:py-14 lg:grid-cols-4">
+          {stats.map(({ label, value, icon: Icon, grad, glow }, i) => (
+            <div key={label} {...reveal(i * 100, 'zoom')}>
+              <div className="stat-card group card h-full p-4 sm:p-6" style={{ '--glow': glow, '--delay': `${i * 0.7}s` }}>
+                <Icon className="stat-ghost" aria-hidden="true" />
+                <span className={`stat-bar bg-gradient-to-r ${grad}`} aria-hidden="true" />
+                <span className={`stat-icon bg-gradient-to-br ${grad}`}><Icon className="h-6 w-6" /></span>
+                <p className="relative mt-4 text-[1.75rem] font-extrabold leading-none tracking-tight text-slate-900 sm:text-4xl"><CountUp value={value} /></p>
+                <p className="relative mt-2 text-[13px] font-medium text-slate-500 sm:text-sm">{label}</p>
               </div>
             </div>
           ))}

@@ -772,3 +772,25 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 @media (max-width: 1023px) { .dark .table-wrap { background: transparent; } }
 .dark .table tbody tr, .dark .table tbody tr:hover { background-color: var(--surface); }
 @media (min-width: 1024px) { .dark .table tbody tr { background-color: transparent; } .dark .table tbody tr:hover { background-color: rgb(255 255 255 / 0.03); } }
+
+/* ---------- Home page stat cards (--glow and --delay are set per card) ---------- */
+.stat-card { position: relative; isolation: isolate; overflow: hidden; border-radius: 1.5rem; transition: transform .4s cubic-bezier(.22,1,.36,1), box-shadow .4s, border-color .4s; }
+.stat-card::before { /* coloured light in the corner */
+  content: ""; position: absolute; z-index: -1; top: -3.5rem; right: -3.5rem; width: 10rem; height: 10rem; border-radius: 9999px;
+  background: radial-gradient(circle, rgb(var(--glow) / .24), transparent 70%); transition: transform .6s;
+}
+.stat-card:hover { transform: translateY(-6px); border-color: rgb(var(--glow) / .4); box-shadow: 0 22px 40px -18px rgb(var(--glow) / .5); }
+.stat-card:hover::before { transform: scale(1.6); }
+.stat-bar { position: absolute; inset: auto 0 0; height: 4px; transform: scaleX(.3); transform-origin: left; transition: transform .5s cubic-bezier(.22,1,.36,1); }
+.stat-card:hover .stat-bar { transform: scaleX(1); }
+.stat-icon {
+  position: relative; display: inline-flex; padding: .8rem; border-radius: 1rem; color: #fff;
+  box-shadow: 0 10px 20px -8px rgb(var(--glow) / .7); animation: stat-float 4s ease-in-out var(--delay, 0s) infinite;
+}
+.stat-ghost { position: absolute; z-index: -1; right: -.75rem; bottom: -.5rem; width: 5.5rem; height: 5.5rem; color: rgb(var(--glow) / .09); transform: rotate(-12deg); transition: transform .6s; }
+.stat-card:hover .stat-ghost { transform: rotate(0) scale(1.12); }
+@keyframes stat-float { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .stat-icon { animation: none; }
+  .stat-card:hover, .stat-card:hover::before, .stat-card:hover .stat-ghost { transform: none; }
+}
