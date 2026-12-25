@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Trash2, Phone } from 'lucide-react';
+import { Trash2, Phone, Paperclip } from 'lucide-react';
 import { api, errMsg } from '../../lib/api';
 import { useFetch } from '../../lib/useFetch';
 import WhatsAppSend from '../../components/WhatsAppSend';
 import { PageHeader, PageLoader, Empty, Modal, Field, Spinner } from '../../components/ui';
+import { DocumentList, UploadBox } from '../../components/Documents';
 import Filters from '../../components/Filters';
 import { ENQUIRY_STATUSES, fmtDateTime, humanize, statusClass, downloadCSV } from '../../lib/utils';
 
@@ -26,17 +27,32 @@ function NotesModal({ enquiry, onClose, onSaved }) {
   );
 }
 
+/** Files shared between a customer and the team on one request. */
+function DocsModal({ enquiry, onClose, onChanged }) {
+  const { data, loading, reload } = useFetch(`/admin/enquiries/${enquiry.id}/documents`, null, []);
+  return (
+    <Modal open onClose={onClose} title={`Documents: ${enquiry.name}`}>
+      <div className="space-y-4">
+        <p className="text-sm text-slate-500">{enquiry.service} · Request #{enquiry.id}</p>
+        <UploadBox url={`/admin/enquiries/${enquiry.id}/documents`} onDone={() => { reload(); onChanged(); }} label="Share a document with the customer" />
+        {loading && !data.length ? <Spinner className="mx-auto text-brand-600" /> : <DocumentList docs={data} downloadBase="/admin/enquiry-documents" uploader="Uploaded by customer" />}
+      </div>
+    </Modal>
+  );
+}
+
 export default function Enquiries() {
   const [filters, setFilters] = useState({ status: '', search: '' });
   const { data, loading, reload, setData } = useFetch('/admin/enquiries', filters, []);
   const [viewing, setViewing] = useState(null);
+  const [docsOf, setDocsOf] = useState(null);
 
   const setStatus = async (e, status) => {
     setData(data.map((x) => (x.id === e.id ? { ...x, status } : x)));
     try { await api.patch(`/admin/enquiries/${e.id}`, { status }); } catch (err) { toast.error(errMsg(err)); reload(); }
   };
   const remove = async (e) => {
-    if (!confirm(`Delete enquiry from ${e.name}?`)) return;
+    if (!confirm(`Delete enquiry from ${e.name}?${e.documents ? ` Its ${e.documents} document(s) will also be deleted.` : ''}`)) return;
     try { await api.delete(`/admin/enquiries/${e.id}`); toast.success('Deleted.'); reload(); } catch (err) { toast.error(errMsg(err)); }
   };
   const exportCsv = () => downloadCSV('enquiries.csv', data, [
@@ -59,7 +75,8 @@ export default function Enquiries() {
             <tr key={e.id}>
               <td><p className="font-medium text-slate-900">{e.name}</p><p className="text-xs text-slate-500">{e.phone}</p><p className="text-xs text-slate-400">{e.email}</p></td>
               <td>{e.service || '—'}</td>
-              <td className="max-w-xs"><button onClick={() => setViewing(e)} className="line-clamp-2 text-left text-slate-600 hover:text-brand-700">{e.message || <span className="text-slate-400">View / add notes</span>}</button>{e.admin_notes && <p className="mt-1 text-xs text-brand-600">📝 has notes</p>}</td>
+              <td className="max-w-xs"><button onClick={() => setViewing(e)} className="line-clamp-2 text-left text-slate-600 hover:text-brand-700">{e.message || <span className="text-slate-400">View / add notes</span>}</button>{e.admin_notes && <p className="mt-1 text-xs text-brand-600">📝 has notes</p>}
+                {e.customer_id && <button onClick={() => setDocsOf(e)} className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-100"><Paperclip className="h-3.5 w-3.5" /> {e.documents ? `Documents (${e.documents})` : 'Documents'}</button>}</td>
               <td className="capitalize">{e.source}</td>
               <td>
                 <select value={e.status} onChange={(ev) => setStatus(e, ev.target.value)} className={`rounded-full border-0 py-1 pl-2.5 pr-7 text-xs font-semibold capitalize ${statusClass(e.status)}`} aria-label="Status">
@@ -77,6 +94,7 @@ export default function Enquiries() {
         </table></div>
       ) : <Empty title="No enquiries found" />}
       {viewing && <NotesModal enquiry={viewing} onClose={() => setViewing(null)} onSaved={reload} />}
+      {docsOf && <DocsModal enquiry={docsOf} onClose={() => setDocsOf(null)} onChanged={reload} />}
     </>
   );
 }

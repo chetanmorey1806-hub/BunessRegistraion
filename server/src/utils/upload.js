@@ -22,6 +22,13 @@ export const upload = multer({
   },
 });
 
+/** The file's own name. Multer reads names as latin1, which breaks Marathi / Hindi file names. */
+export const displayName = (file) => Buffer.from(file.originalname, 'latin1').toString('utf8').slice(0, 250);
+
+export function deleteStoredFile(storedName) {
+  fs.rm(path.join(UPLOAD_DIR, path.basename(storedName)), { force: true }, (err) => err && console.error('[upload] delete failed:', err.message));
+}
+
 export function sendStoredFile(res, doc) {
   const filePath = path.join(UPLOAD_DIR, path.basename(doc.stored_name));
   if (!fs.existsSync(filePath)) return res.status(404).json({ message: 'File not found on server.' });

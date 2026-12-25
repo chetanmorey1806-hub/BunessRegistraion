@@ -9,6 +9,7 @@ import multer from 'multer';
 
 import publicRoutes from './routes/public.js';
 import authRoutes from './routes/auth.js';
+import passwordRoutes from './routes/password.js';
 import partnerRoutes from './routes/partner.js';
 import adminRoutes from './routes/admin.js';
 import whatsappRoutes from './routes/whatsapp.js';
@@ -27,6 +28,7 @@ app.use(express.json({ limit: '1mb' }));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
+app.use('/api/auth', passwordRoutes);
 app.use('/api/partner', partnerRoutes);
 app.use('/api/customer', customerRoutes);
 app.use('/api/admin/whatsapp', whatsappRoutes);

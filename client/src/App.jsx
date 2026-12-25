@@ -25,6 +25,8 @@ import CustomerRegister from './pages/CustomerRegister';
 const Tools = lazy(() => import('./pages/tools/Tools'));
 const CalendarPage = lazy(() => import('./pages/tools/CalendarPage'));
 const Calculators = lazy(() => import('./pages/tools/Calculators'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const Policy = lazy(() => import('./pages/Policy'));
 import NotFound from './pages/NotFound';
 
@@ -43,6 +45,7 @@ const CustomerLayout = lazy(() => import('./pages/customer/CustomerLayout'));
 const CustomerDashboard = lazy(() => import('./pages/customer/CustomerDashboard'));
 const CustomerNewRequest = lazy(() => import('./pages/customer/CustomerNewRequest'));
 const CustomerRequests = lazy(() => import('./pages/customer/CustomerRequests'));
+const CustomerRequestDetail = lazy(() => import('./pages/customer/CustomerRequestDetail'));
 const CustomerProfile = lazy(() => import('./pages/customer/CustomerProfile'));
 
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
@@ -117,6 +120,8 @@ export default function App() {
             <Route path="/customer/register" element={<CustomerRegister />} />
             <Route path="/partner/login" element={<Login role="partner" />} />
             <Route path="/admin/login" element={<Login role="admin" />} />
+            {['customer', 'partner', 'admin'].map((role) => <Route key={role} path={`/${role}/forgot-password`} element={<ForgotPassword role={role} />} />)}
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/privacy-policy" element={<Policy slug="privacy-policy" />} />
             <Route path="/terms-and-conditions" element={<Policy slug="terms-and-conditions" />} />
             <Route path="/refund-policy" element={<Policy slug="refund-policy" />} />
@@ -138,6 +143,7 @@ export default function App() {
             <Route index element={<CustomerDashboard />} />
             <Route path="new" element={<CustomerNewRequest />} />
             <Route path="requests" element={<CustomerRequests />} />
+            <Route path="requests/:id" element={<CustomerRequestDetail />} />
             <Route path="profile" element={<CustomerProfile />} />
           </Route>
 

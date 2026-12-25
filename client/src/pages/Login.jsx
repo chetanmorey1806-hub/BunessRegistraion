@@ -96,6 +96,7 @@ export default function Login({ role }) {
             </div>
             <Field label="Email" icon={Mail}><input className="input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required autoComplete="email" placeholder="you@example.com" /></Field>
             <Field label="Password" icon={Lock}><PasswordInput value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required autoComplete="current-password" placeholder="Your password" /></Field>
+            <p className="!mt-2 text-right text-sm"><Link to={`/${role}/forgot-password`} className="font-semibold text-brand-600 hover:underline">Forgot password?</Link></p>
             <button className="btn-primary field-in w-full py-3" disabled={busy}>{busy ? <Spinner /> : <LogIn className="h-4 w-4" />} Sign in</button>
             <GoogleSignIn onCredential={google} text={isCustomer ? 'continue_with' : 'signin_with'} />
             {role === 'partner' && (

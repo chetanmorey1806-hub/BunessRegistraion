@@ -348,6 +348,7 @@ CREATE TABLE IF NOT EXISTS customers (
   last_login_at DATETIME,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+-- password_resets, password_changed_at and enquiry_documents are also made by src/utils/migrate.js
 -- enquiries.customer_id is added by src/utils/migrate.js (works on existing databases too)
 
 -- ---------------------------------------------------------------

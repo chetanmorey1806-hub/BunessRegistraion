@@ -17,7 +17,7 @@ export default function NewRequestForm({ needPhone, onDone, initialService = '' 
       const { data } = await api.post('/customer/requests', form);
       toast.success(data.message);
       setForm({ service: '', message: '', phone: '' });
-      onDone?.();
+      onDone?.(data);
     } catch (err) { toast.error(errMsg(err)); } finally { setBusy(false); }
   };
 

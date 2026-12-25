@@ -3,7 +3,8 @@ import { q, one } from '../db.js';
 import { ah, required, pick, clean, HttpError } from '../utils/validate.js';
 import { requireAuth } from '../middleware/auth.js';
 import { upload, sendStoredFile } from '../utils/upload.js';
-import { sendMail } from '../utils/mailer.js';
+import { escapeHtml, sendMail } from '../utils/mailer.js';
+import { deleteEnquiry, listEnquiryDocs, saveEnquiryDocs } from '../utils/enquiryDocs.js';
 import { saveDocs } from './partner.js';
 import { parseService } from './public.js';
 
@@ -208,7 +209,7 @@ router.get('/enquiries', ah(async (req, res) => {
   const where = []; const params = [];
   if (status) { where.push('status = ?'); params.push(status); }
   if (search) { where.push('(name LIKE ? OR phone LIKE ? OR email LIKE ? OR service LIKE ?)'); params.push(...Array(4).fill(like(search))); }
-  res.json(await q(`SELECT * FROM enquiries ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY id DESC`, params));
+  res.json(await q(`SELECT enquiries.*, (SELECT COUNT(*) FROM enquiry_documents d WHERE d.enquiry_id = enquiries.id) documents FROM enquiries ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY id DESC`, params));
 }));
 
 router.patch('/enquiries/:id', ah(async (req, res) => {
@@ -219,8 +220,32 @@ router.patch('/enquiries/:id', ah(async (req, res) => {
 }));
 
 router.delete('/enquiries/:id', ah(async (req, res) => {
-  await q('DELETE FROM enquiries WHERE id = ?', [req.params.id]);
+  await deleteEnquiry(req.params.id);
   res.json({ message: 'Enquiry deleted.' });
+}));
+
+// Documents exchanged with a customer on their request
+router.get('/enquiries/:id/documents', ah(async (req, res) => {
+  res.json(await listEnquiryDocs(req.params.id));
+}));
+
+const customerEnquiry = ah(async (req, res, next) => {
+  req.enquiry = await one('SELECT * FROM enquiries WHERE id = ? AND customer_id IS NOT NULL', [req.params.id]);
+  if (!req.enquiry) throw new HttpError(404, 'This enquiry has no customer account.');
+  next();
+});
+
+router.post('/enquiries/:id/documents', customerEnquiry, upload.array('documents', 10), ah(async (req, res) => {
+  const e = req.enquiry;
+  await saveEnquiryDocs(e.id, req.files, 'admin');
+  sendMail({ to: e.email, subject: `New document for your request #${e.id}`, html: `<p>Hi ${escapeHtml(e.name)},</p><p>We have added ${req.files.length} document(s) to your request for <b>${escapeHtml(e.service)}</b>. Please log in to your RegisterNow account and open My Requests to download.</p><p>— Team RegisterNow</p>` });
+  res.json({ message: 'Documents shared with the customer.' });
+}));
+
+router.get('/enquiry-documents/:id', ah(async (req, res) => {
+  const doc = await one('SELECT * FROM enquiry_documents WHERE id = ?', [req.params.id]);
+  if (!doc) throw new HttpError(404, 'Document not found.');
+  sendStoredFile(res, doc);
 }));
 
 /* ---------------- Partner enquiries (support tickets) ---------------- */

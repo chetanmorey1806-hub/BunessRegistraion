@@ -1,4 +1,5 @@
-import { Check } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Check, Paperclip } from 'lucide-react';
 import { fmtDate } from '../../lib/utils';
 
 // Customer-friendly names for enquiry statuses
@@ -44,6 +45,10 @@ export function RequestCard({ r }) {
       </div>
       {r.message && <p className="line-clamp-2 text-sm text-slate-500">{r.message}</p>}
       <Tracker status={r.status} />
+      <Link to={`/account/requests/${r.id}`} className="group flex items-center justify-between rounded-xl bg-brand-50 px-3.5 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-100">
+        <span className="flex items-center gap-2"><Paperclip className="h-4 w-4" /> {r.documents ? `Documents (${r.documents})` : r.status === 'closed' ? 'View details' : 'Upload documents'}</span>
+        <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+      </Link>
     </div>
   );
 }

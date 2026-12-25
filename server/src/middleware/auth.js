@@ -17,6 +17,11 @@ export function requireAuth(role) {
       const payload = jwt.verify(token, SECRET());
       if (role && payload.role !== role) return res.status(403).json({ message: 'Access denied.' });
 
+      // Tokens issued before a password reset stop working.
+      const table = { admin: 'admins', partner: 'partners', customer: 'customers' }[payload.role];
+      const account = table && await one(`SELECT UNIX_TIMESTAMP(password_changed_at) changed FROM ${table} WHERE id = ?`, [payload.id]);
+      if (!account || (account.changed && payload.iat < account.changed)) return res.status(401).json({ message: 'Session expired. Please log in again.' });
+
       if (payload.role === 'partner') {
         // Re-check status so suspended partners lose access immediately.
         const partner = await one('SELECT id, type, status, name, email, commission_rate FROM partners WHERE id = ?', [payload.id]);

@@ -75,4 +75,30 @@ export async function migrate() {
   await once('service-catalog-virtual-office', addVirtualOffice);
   // Co-working spaces join as referral partners; `program` tells them apart.
   await ensureColumn('partners', 'program', "VARCHAR(30) NULL AFTER type");
+
+  // Forgot password
+  await q(`CREATE TABLE IF NOT EXISTS password_resets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    role ENUM('customer','partner','admin') NOT NULL,
+    user_id INT NOT NULL,
+    token_hash CHAR(64) NOT NULL UNIQUE,   -- only a hash is stored, never the link itself
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_resets_user (role, user_id)
+  )`);
+  for (const table of ['customers', 'partners', 'admins']) await ensureColumn(table, 'password_changed_at', 'DATETIME NULL');
+
+  // Documents on customer service requests
+  await q(`CREATE TABLE IF NOT EXISTS enquiry_documents (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    enquiry_id INT NOT NULL,
+    original_name VARCHAR(255) NOT NULL,
+    stored_name VARCHAR(255) NOT NULL,
+    mime_type VARCHAR(120),
+    size INT,
+    uploaded_by ENUM('customer','admin') NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (enquiry_id) REFERENCES enquiries(id) ON DELETE CASCADE
+  )`);
 }

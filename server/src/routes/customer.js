@@ -4,6 +4,8 @@ import rateLimit from 'express-rate-limit';
 import { q, one } from '../db.js';
 import { ah, required, checkPhone, clean, HttpError } from '../utils/validate.js';
 import { requireAuth } from '../middleware/auth.js';
+import { upload, sendStoredFile, deleteStoredFile } from '../utils/upload.js';
+import { listEnquiryDocs, saveEnquiryDocs } from '../utils/enquiryDocs.js';
 import { notifyAdmin, detailsTable } from '../utils/mailer.js';
 
 const router = Router();
@@ -42,7 +44,9 @@ router.put('/password', ah(async (req, res) => {
 
 // Service requests = website enquiries linked to this customer
 router.get('/requests', ah(async (req, res) => {
-  res.json(await q('SELECT id, service, message, status, created_at FROM enquiries WHERE customer_id = ? ORDER BY id DESC', [req.user.id]));
+  res.json(await q(`SELECT e.id, e.service, e.message, e.status, e.created_at,
+      (SELECT COUNT(*) FROM enquiry_documents d WHERE d.enquiry_id = e.id) documents
+    FROM enquiries e WHERE e.customer_id = ? ORDER BY e.id DESC`, [req.user.id]));
 }));
 
 router.post('/requests', requestLimiter, ah(async (req, res) => {
@@ -59,6 +63,47 @@ router.post('/requests', requestLimiter, ah(async (req, res) => {
   const r = await q('INSERT INTO enquiries SET ?', [data]);
   notifyAdmin(`New service request from ${c.name}`, detailsTable({ Customer: c.name, Phone: phone, Email: c.email, Service: data.service, Message: data.message, Source: 'Customer account' }));
   res.status(201).json({ id: r.insertId, message: 'Request received! Our expert will call you shortly.' });
+}));
+
+/* ---------------- Request documents ---------------- */
+
+const uploadLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, message: { message: 'Too many uploads. Please try again later.' } });
+
+// Runs before the upload, so files are only accepted for the customer's own open request.
+const ownRequest = ah(async (req, res, next) => {
+  req.enquiry = await one('SELECT id, service, message, status, created_at FROM enquiries WHERE id = ? AND customer_id = ?', [req.params.id, req.user.id]);
+  if (!req.enquiry) throw new HttpError(404, 'Request not found.');
+  next();
+});
+const openOnly = (req, res, next) => next(req.enquiry.status === 'closed' ? new HttpError(400, 'This request is closed. Please raise a new request.') : undefined);
+
+router.get('/requests/:id', ownRequest, ah(async (req, res) => {
+  res.json({ ...req.enquiry, documents: await listEnquiryDocs(req.enquiry.id) });
+}));
+
+router.post('/requests/:id/documents', uploadLimiter, ownRequest, openOnly, upload.array('documents', 10), ah(async (req, res) => {
+  await saveEnquiryDocs(req.enquiry.id, req.files, 'customer');
+  notifyAdmin(`Documents uploaded for request #${req.enquiry.id}`, detailsTable({ Customer: req.customer.name, Phone: req.customer.phone, Service: req.enquiry.service, Files: req.files.length }));
+  res.json({ message: 'Documents uploaded.' });
+}));
+
+const ownDocument = async (req) => {
+  const doc = await one(`SELECT d.*, e.status FROM enquiry_documents d JOIN enquiries e ON e.id = d.enquiry_id
+    WHERE d.id = ? AND e.customer_id = ?`, [req.params.id, req.user.id]);
+  if (!doc) throw new HttpError(404, 'Document not found.');
+  return doc;
+};
+
+router.get('/documents/:id', ah(async (req, res) => {
+  sendStoredFile(res, await ownDocument(req));
+}));
+
+router.delete('/documents/:id', ah(async (req, res) => {
+  const doc = await ownDocument(req);
+  if (doc.uploaded_by !== 'customer' || doc.status === 'closed') throw new HttpError(403, 'This document cannot be deleted.');
+  await q('DELETE FROM enquiry_documents WHERE id = ?', [doc.id]);
+  deleteStoredFile(doc.stored_name);
+  res.json({ message: 'Document deleted.' });
 }));
 
 export default router;
