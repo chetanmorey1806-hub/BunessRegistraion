@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 
+/** Built-in copy of the service list, used only when the API can't be reached. */
+export const fallbackServices = () => import('../data/services.json').then((m) => m.default).catch(() => []);
+
 // Fallback values so the site renders even before the API responds.
 const DEFAULT_CONTENT = {
   hero_title: 'Start. Register. Manage. Grow. — Everything Your Business Needs, All in One Place.',
@@ -29,15 +32,11 @@ export function SiteProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
-    try {
-      const [c, s] = await Promise.all([api.get('/content'), api.get('/services')]);
-      setContent({ ...DEFAULT_CONTENT, ...c.data });
-      setServices(s.data);
-    } catch {
-      /* keep defaults when API is unreachable */
-    } finally {
-      setLoading(false);
-    }
+    const [c, s] = await Promise.allSettled([api.get('/content'), api.get('/services')]);
+    if (c.status === 'fulfilled' && c.value.data && typeof c.value.data === 'object') setContent({ ...DEFAULT_CONTENT, ...c.value.data });
+    if (s.status === 'fulfilled' && Array.isArray(s.value.data)) setServices(s.value.data);
+    else setServices(await fallbackServices()); // API unreachable (e.g. site hosted without the server)
+    setLoading(false);
   };
 
   useEffect(() => { load(); }, []);

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CheckCircle2, FileText, Clock, IndianRupee, MessageCircle } from 'lucide-react';
 import { api } from '../lib/api';
-import { useSite, whatsappLink } from '../context/SiteContext';
+import { useSite, whatsappLink, fallbackServices } from '../context/SiteContext';
 import { Seo, PageLoader } from '../components/ui';
 import PageHero from '../components/PageHero';
 import EnquiryForm from '../components/EnquiryForm';
@@ -22,7 +22,13 @@ export default function ServiceDetail() {
     setState('loading');
     api.get(`/services/${slug}`)
       .then(({ data }) => { setService(data); setState('ok'); })
-      .catch(() => setState('missing'));
+      .catch(async (err) => {
+        // Our API said "not found": the service really doesn't exist (or is hidden).
+        if (err.response?.data?.message) return setState('missing');
+        // API unreachable: use the built-in service list.
+        const found = (await fallbackServices()).find((s) => s.slug === slug);
+        if (found) { setService(found); setState('ok'); } else setState('missing');
+      });
   }, [slug]);
 
   if (state === 'loading') return <PageLoader />;
