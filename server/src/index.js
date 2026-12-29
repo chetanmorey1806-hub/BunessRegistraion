@@ -14,6 +14,7 @@ import partnerRoutes from './routes/partner.js';
 import adminRoutes from './routes/admin.js';
 import whatsappRoutes from './routes/whatsapp.js';
 import customerRoutes from './routes/customer.js';
+import { razorpayWebhook } from './routes/payments.js';
 import { ensureDefaultAdmin } from './utils/ensureAdmin.js';
 import { migrate } from './utils/migrate.js';
 import { IMAGE_DIR } from './utils/upload.js';
@@ -25,6 +26,8 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
 app.use(cors({ origin: (process.env.CLIENT_URL || 'http://localhost:5173').split(','), credentials: true }));
+// Razorpay webhook needs the raw body to check its signature, so it comes before the JSON parser.
+app.post('/api/payments/razorpay-webhook', express.raw({ type: 'application/json', limit: '256kb' }), razorpayWebhook);
 app.use(express.json({ limit: '1mb' }));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));

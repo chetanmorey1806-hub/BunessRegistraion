@@ -59,6 +59,35 @@ router.get('/articles/:slug', ah(async (req, res) => {
   res.json({ article: { ...a, views: a.views + 1 }, related });
 }));
 
+// Google reviews of the business (Places API). Needs GOOGLE_PLACES_API_KEY and GOOGLE_PLACE_ID.
+// Cached for 6 hours so the site stays fast and the Google bill stays tiny.
+let reviewsCache = { at: 0, data: null };
+router.get('/reviews', ah(async (_req, res) => {
+  const key = process.env.GOOGLE_PLACES_API_KEY; const place = process.env.GOOGLE_PLACE_ID;
+  if (!key || !place) return res.json({ enabled: false });
+  if (reviewsCache.data && Date.now() - reviewsCache.at < 6 * 3600 * 1000) return res.json(reviewsCache.data);
+  try {
+    const r = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(place)}`, {
+      headers: { 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'displayName,rating,userRatingCount,googleMapsUri,reviews' },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!r.ok) throw new Error(`Places API ${r.status}`);
+    const p = await r.json();
+    const data = {
+      enabled: true, name: p.displayName?.text, rating: p.rating, total: p.userRatingCount, url: p.googleMapsUri,
+      reviews: (p.reviews || []).filter((v) => v.text?.text).map((v) => ({
+        name: v.authorAttribution?.displayName, photo: v.authorAttribution?.photoUri, profile: v.authorAttribution?.uri,
+        rating: v.rating, text: v.text.text, when: v.relativePublishTimeDescription,
+      })),
+    };
+    reviewsCache = { at: Date.now(), data };
+    res.json(data);
+  } catch (err) {
+    console.error('[reviews]', err.message);
+    res.json(reviewsCache.data || { enabled: false });
+  }
+}));
+
 // Website enquiries (contact page, service pages, home callback form)
 router.post('/enquiries', formLimiter, ah(async (req, res) => {
   const b = req.body;

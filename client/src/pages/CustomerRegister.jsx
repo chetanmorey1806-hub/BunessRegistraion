@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { safeNext } from '../lib/utils';
 import toast from 'react-hot-toast';
 import { UserPlus, CheckCircle2, User, Phone, MapPin, Mail, Lock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -29,9 +30,11 @@ export default function CustomerRegister() {
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
-  if (user?.role === 'customer') return <Navigate to="/account" replace />;
+  const [params] = useSearchParams();
+  const next = safeNext(params.get('next'), 'customer') || '/account';
+  if (user?.role === 'customer') return <Navigate to={next} replace />;
 
-  const done = (u) => { toast.success(`Welcome, ${u.name}!`); navigate('/account'); };
+  const done = (u) => { toast.success(`Welcome, ${u.name}!`); navigate(next); };
 
   const submit = async (e) => {
     e.preventDefault();

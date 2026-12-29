@@ -8,6 +8,7 @@ import { Seo, PageLoader } from '../components/ui';
 import ArticleCard from '../components/ArticleCard';
 import EnquiryForm from '../components/EnquiryForm';
 import NotFound from './NotFound';
+import { fallbackArticle } from '../lib/articleFallback';
 import { ArticleBody, articleDate, articleImage, categoryTone, headingId, parseArticle, plainText } from '../lib/articles';
 
 export default function ArticleDetail() {
@@ -20,7 +21,13 @@ export default function ArticleDetail() {
     setState({ loading: true });
     api.get(`/articles/${slug}`)
       .then((r) => alive && setState({ ...r.data, loading: false }))
-      .catch((e) => alive && setState({ loading: false, missing: e?.response?.status === 404, error: true }));
+      .catch(async (e) => {
+        // A real "not found" from our API carries a JSON message; a static host's 404 does not.
+        if (e?.response?.status === 404 && e.response.data?.message) { if (alive) setState({ loading: false, missing: true }); return; }
+        // No API (e.g. static hosting): use the built-in copy of the articles.
+        const d = await fallbackArticle(slug).catch(() => null);
+        if (alive) setState(d ? { ...d, loading: false } : { loading: false, missing: true });
+      });
     return () => { alive = false; };
   }, [slug]);
 

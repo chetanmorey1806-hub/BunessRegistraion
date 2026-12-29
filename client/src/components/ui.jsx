@@ -5,7 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import { statusClass, humanize } from '../lib/utils';
 import { CountUp } from './motion';
 
-export function Seo({ title, description, path = '' }) {
+export function Seo({ title, description, path = '', jsonLd }) {
   const full = title ? `${title} | RegisterNow` : 'RegisterNow | Company Registration, GST & Compliance Services';
   return (
     <Helmet>
@@ -14,6 +14,7 @@ export function Seo({ title, description, path = '' }) {
       <meta property="og:title" content={full} />
       {description && <meta property="og:description" content={description} />}
       <link rel="canonical" href={`https://www.registernow.in${path}`} />
+      {jsonLd && <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>}
     </Helmet>
   );
 }

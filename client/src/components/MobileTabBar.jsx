@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Home, LayoutGrid, Handshake, Phone } from 'lucide-react';
 import { useSite, whatsappLink } from '../context/SiteContext';
+import { T } from '../lib/i18n';
 
 const TABS = [
   { to: '/', label: 'Home', icon: Home, match: (p) => p === '/' },
@@ -71,7 +72,7 @@ export default function MobileTabBar() {
                   >
                     <WhatsAppIcon className="h-8 w-8" />
                   </a>
-                  <span className="mt-8 text-[10px] font-semibold text-slate-500">Chat</span>
+                  <span className="mt-8 text-[10px] font-semibold text-slate-500"><T>Chat</T></span>
                 </div>
               );
             }
@@ -81,7 +82,7 @@ export default function MobileTabBar() {
               <Link key={tab.to} to={tab.to} aria-current={active ? 'page' : undefined}
                 className="relative z-10 flex h-full flex-col items-center justify-center gap-0.5 transition active:scale-90">
                 <Icon key={active ? `on-${pathname}` : 'off'} className={`h-5 w-5 transition-colors ${active ? 'animate-tab-pop text-brand-600' : 'text-slate-400'}`} strokeWidth={active ? 2.4 : 2} />
-                <span className={`text-[10px] font-semibold transition-colors ${active ? 'text-brand-700' : 'text-slate-500'}`}>{tab.label}</span>
+                <span className={`text-[10px] font-semibold transition-colors ${active ? 'text-brand-700' : 'text-slate-500'}`}><T>{tab.label}</T></span>
                 {active && <span className="absolute bottom-1.5 h-1 w-1 rounded-full bg-accent-500" />}
               </Link>
             );

@@ -88,6 +88,8 @@
   <url><loc>https://www.registernow.in/services/gst-registration-address</loc><priority>0.6</priority></url>
   <url><loc>https://www.registernow.in/services/company-llp-registered-office</loc><priority>0.6</priority></url>
   <url><loc>https://www.registernow.in/services/physical-workspace-meeting-rooms</loc><priority>0.6</priority></url>
+  <url><loc>https://www.registernow.in/pricing</loc><priority>0.8</priority></url>
+  <url><loc>https://www.registernow.in/faq</loc><priority>0.7</priority></url>
   <url><loc>https://www.registernow.in/co-working-partner</loc><priority>0.8</priority></url>
   <url><loc>https://www.registernow.in/referral-partner</loc><priority>0.8</priority></url>
   <url><loc>https://www.registernow.in/white-label-partner</loc><priority>0.8</priority></url>

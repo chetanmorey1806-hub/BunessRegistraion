@@ -1,6 +1,7 @@
 // Small, safe schema upgrades for databases created by an older version.
 import { one, pool, q } from '../db.js';
 import { CATALOG, CATEGORY_NAMES } from './serviceCatalog.js';
+import { MORE_ARTICLES } from './articleSeed.js';
 
 async function ensureColumn(table, column, definition) {
   const exists = await one(
@@ -85,6 +86,13 @@ export async function migrate() {
   await once('service-catalog-8-categories', addServiceCatalog);
   await once('service-catalog-virtual-office', addVirtualOffice);
   await once('service-public-limited-company', addPublicLimited);
+  await once('articles-batch-2', async (conn) => {
+    for (const { days_ago: d, ...a } of MORE_ARTICLES) {
+      await conn.query('INSERT IGNORE INTO articles SET ?, published_at = NOW() - INTERVAL ? DAY', [{ ...a, author: 'Team RegisterNow', is_published: 1 }, d]);
+    }
+  });
+  // GST registration now promises approval in 2 working hours (only if the old default is still there).
+  await q("UPDATE services SET timeline = '2 working hours' WHERE slug = 'gst-registration' AND timeline = '3–7 working days'");
   // Co-working spaces join as referral partners; `program` tells them apart.
   await ensureColumn('partners', 'program', "VARCHAR(30) NULL AFTER type");
 
@@ -112,5 +120,27 @@ export async function migrate() {
     uploaded_by ENUM('customer','admin') NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (enquiry_id) REFERENCES enquiries(id) ON DELETE CASCADE
+  )`);
+
+  // Online payments (Razorpay). Kept even if the request is deleted: they are money records.
+  await ensureColumn('enquiries', 'amount_due', 'DECIMAL(10,2) NULL');
+  await q(`CREATE TABLE IF NOT EXISTS payments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    enquiry_id INT NOT NULL,
+    customer_id INT NOT NULL,
+    service VARCHAR(160),
+    amount DECIMAL(10,2) NOT NULL,
+    currency CHAR(3) NOT NULL DEFAULT 'INR',
+    status ENUM('created','paid','failed') NOT NULL DEFAULT 'created',
+    gateway_order_id VARCHAR(60) NOT NULL UNIQUE,
+    gateway_payment_id VARCHAR(60) NULL,
+    receipt_no VARCHAR(30) NULL UNIQUE,
+    customer_name VARCHAR(120),
+    customer_email VARCHAR(160),
+    customer_phone VARCHAR(20),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    paid_at DATETIME NULL,
+    INDEX idx_payments_enquiry (enquiry_id),
+    INDEX idx_payments_customer (customer_id)
   )`);
 }

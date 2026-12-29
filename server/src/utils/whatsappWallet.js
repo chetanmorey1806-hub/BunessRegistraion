@@ -71,9 +71,9 @@ export async function recordMessage(m) {
     const [r] = await conn.query(
       `INSERT INTO whatsapp_messages
          (to_number, party_type, party_id, party_name, purpose, template_id, ref_no, message, channel, cost, sent_by, sent_by_name)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'wa.me', ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [m.to, m.partyType || 'other', m.partyId || null, m.partyName || null, m.purpose || 'general', m.templateId || null,
-        m.refNo || null, m.message, PRICE, m.sentBy || null, admin?.name || null],
+        m.refNo || null, m.message, m.channel || 'wa.me', PRICE, m.sentBy || null, admin?.name || null],
     );
     await conn.query(
       `INSERT INTO whatsapp_wallet_txns (kind, amount, message_id, note, created_by) VALUES ('debit', ?, ?, ?, ?)`,

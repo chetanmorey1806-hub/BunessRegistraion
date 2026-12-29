@@ -124,3 +124,29 @@ Who can sign in:
 - Navbar → **Tools**: `/tools` hub, `/tools/compliance-calendar`, `/tools/gst-calendar`, `/tools/income-tax-calendar`, `/tools/company-calendar`, and `/tools/calculators/{gst|income-tax|hra|emi}`.
 - Calendars show each month's due dates with countdowns, "Coming up next", Add to Google Calendar, and a month download (.ics).
 - Due-date rules live in `client/src/lib/compliance.js`; tax slabs and calculator formulas in `client/src/lib/taxcalc.js` (income tax: FY 2025-26). Update these files when the government extends a date or changes slabs.
+
+## 11. Payments, status updates, pricing, FAQ & SEO
+
+**Online payments (Razorpay)**
+- Admin → Website Enquiries → **Documents · Payment** on a request: set the total fee. The customer then sees Fee / Paid / Balance and a **Pay online** button on their request (UPI, card, net banking, wallets).
+- Each payment gets a receipt number (`RN-2026-00001`) and a printable receipt (Print / Save as PDF) in My Account. The customer and the admin get an email.
+- Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and (recommended) `RAZORPAY_WEBHOOK_SECRET` in `server/.env`. Without them the payment card shows "Online payment will be available soon".
+
+**Automatic status updates**
+- When the admin changes a request's status, the customer gets an email with a link to the request. With the WhatsApp Cloud API variables set (see `.env.example`), a WhatsApp template message is sent too and recorded in the WhatsApp wallet.
+
+**Pricing & FAQ**
+- `/pricing`: packages for company registration, GST and ITR, from `client/src/lib/packages.js`. **Check the prices there before going live.**
+- `/faq`: questions from `client/src/lib/faqs.js`, with FAQ structured data for Google.
+
+**Google reviews**
+- Set `GOOGLE_PLACES_API_KEY` and `GOOGLE_PLACE_ID` in `server/.env`. Reviews are cached for 6 hours. Without them the home page shows your own testimonials.
+
+**Google Analytics & Search Console**
+- Set `VITE_GA_ID` and/or `VITE_GSC_VERIFICATION` (see `client/.env.example`) and rebuild. Then submit `https://www.registernow.in/sitemap.xml` in Search Console.
+
+**Marathi & Hindi**
+- Menus, footer and main headings use hand-checked Marathi/Hindi words from `client/src/lib/i18n.jsx` when a visitor picks मराठी or हिन्दी; the rest of the page is translated by Google. Add more lines there to hand-translate more text.
+
+**Static hosting (Vercel without the API)**
+- Services and articles fall back to built-in copies (`client/src/data/services.json`, `client/src/data/articles.json`) so those pages still work. Forms, login, payments and admin need the API to be hosted too (for example Render or Railway with MySQL) and `VITE_API_URL` (client) set to its address, with the Vercel URL added to `CLIENT_URL` (server).

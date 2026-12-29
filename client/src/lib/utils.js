@@ -11,6 +11,12 @@ export const ICONS = {
 };
 export const iconFor = (name) => ICONS[name] || FileText;
 
+/** Where to go after login: the ?next= page, but only inside that role's own area (no open redirects). */
+export const safeNext = (next, role) => {
+  const area = role === 'customer' ? '/account' : `/${role}`;
+  return typeof next === 'string' && (next === area || next.startsWith(`${area}/`) || next.startsWith(`${area}?`)) && !next.startsWith('//') ? next : null;
+};
+
 export const inr = (n) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(n || 0));
 

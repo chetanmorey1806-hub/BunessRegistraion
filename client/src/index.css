@@ -1041,3 +1041,12 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .hero-slides .stagger > *:nth-child(2) { animation-delay: .06s; }
 .hero-slides .stagger > *:nth-child(3) { animation-delay: .12s; }
 .hero-slides .stagger > *:nth-child(n+4) { animation-delay: .18s; }
+
+/* Printing a receipt: only the receipt itself */
+@media print {
+  body * { visibility: hidden !important; }
+  .receipt, .receipt * { visibility: visible !important; }
+  .receipt { position: absolute; inset: 0 auto auto 0; width: 100%; max-width: none; box-shadow: none; border: 0; }
+  .receipt header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .no-print { display: none !important; }
+}

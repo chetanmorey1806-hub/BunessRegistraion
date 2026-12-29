@@ -3,12 +3,13 @@ import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   X, Phone, ChevronDown, UserCircle2, Home, Info, LayoutGrid, Handshake, Layers, UserPlus, Mail, Building,
-  ChevronRight, Clock, Newspaper, LogIn, LayoutDashboard, ArrowRight, CalendarDays, Calculator,
+  ChevronRight, Clock, Newspaper, LogIn, LayoutDashboard, ArrowRight, CalendarDays, Calculator, BadgeIndianRupee, CircleHelp,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSite, whatsappLink } from '../context/SiteContext';
 import Logo from './Logo';
 import { ThemeToggle, LanguageSwitcher } from './HeaderControls';
+import { T } from '../lib/i18n';
 
 const links = [
   { to: '/', label: 'Home' },
@@ -24,6 +25,7 @@ const links = [
       { to: '/partner/login', label: 'Partner Login', desc: 'Already a partner? Sign in' },
     ],
   },
+  { to: '/pricing', label: 'Pricing' },
   { to: '/contact', label: 'Contact' },
   { to: '/articles', label: 'Articles' },
   {
@@ -35,6 +37,7 @@ const links = [
       { to: '/tools/income-tax-calendar', label: 'Income Tax Calendar', desc: 'ITR, advance tax & TDS dates' },
       { to: '/tools/company-calendar', label: 'Company (ROC) Calendar', desc: 'AOC-4, MGT-7, DIR-3 KYC, LLP forms' },
       { to: '/tools/calculators', label: 'Calculators', desc: 'GST, income tax, HRA & EMI' },
+      { to: '/faq', label: 'FAQ', desc: 'Answers to common questions' },
     ],
   },
 ];
@@ -47,10 +50,12 @@ const MOBILE_LINKS = [
   { to: '/referral-partner', label: 'Referral Partnership', icon: Handshake, tone: 'from-emerald-400 to-emerald-600' },
   { to: '/white-label-partner', label: 'White-Label Partnership', icon: Layers, tone: 'from-amber-400 to-orange-500' },
   { to: '/partner/register', label: 'Become a Partner', icon: UserPlus, tone: 'from-pink-500 to-rose-600' },
+  { to: '/pricing', label: 'Pricing & Packages', icon: BadgeIndianRupee, tone: 'from-orange-400 to-rose-500' },
   { to: '/contact', label: 'Contact Us', icon: Mail, tone: 'from-cyan-400 to-teal-600' },
   { to: '/articles', label: 'Articles & Guides', icon: Newspaper, tone: 'from-indigo-400 to-indigo-600' },
   { to: '/tools/compliance-calendar', label: 'Compliance Calendar', icon: CalendarDays, tone: 'from-fuchsia-500 to-purple-600' },
   { to: '/tools/calculators', label: 'Tax Calculators', icon: Calculator, tone: 'from-lime-500 to-green-600' },
+  { to: '/faq', label: 'FAQ', icon: CircleHelp, tone: 'from-sky-400 to-indigo-500' },
 ];
 
 /** Full-height slide-in menu for phones (rendered in a portal so the blurred header can't trap it). */
@@ -83,7 +88,7 @@ function MobileDrawer({ onClose, content, user }) {
                 {({ isActive }) => (
                   <>
                     <span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${tone} text-white shadow-md`}><Icon className="h-5 w-5" /></span>
-                    <span className={`flex-1 text-sm font-semibold ${isActive ? 'text-brand-700' : 'text-slate-800'}`}>{label}</span>
+                    <span className={`flex-1 text-sm font-semibold ${isActive ? 'text-brand-700' : 'text-slate-800'}`}><T>{label}</T></span>
                     <ChevronRight className={`h-4 w-4 transition group-hover:translate-x-1 ${isActive ? 'text-brand-600' : 'text-slate-300'}`} />
                   </>
                 )}
@@ -144,7 +149,7 @@ export default function Navbar() {
               <LanguageSwitcher variant="bar" />
               <ThemeToggle variant="bar" />
             </span>
-            <Link to="/contact" className="flex items-center gap-1 rounded-full bg-accent-500 px-3 py-0.5 font-semibold text-slate-900 transition hover:bg-accent-400">Free Consultation <ArrowRight className="h-3 w-3" /></Link>
+            <Link to="/contact" className="flex items-center gap-1 rounded-full bg-accent-500 px-3 py-0.5 font-semibold text-slate-900 transition hover:bg-accent-400"><T>Free Consultation</T> <ArrowRight className="h-3 w-3" /></Link>
           </div>
         </div>
       </div>
@@ -156,21 +161,21 @@ export default function Navbar() {
             l.children ? (
               <li key={l.label} className="group relative">
                 <button className={`flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium hover:text-brand-700 xl:px-3 ${l.base && location.pathname.startsWith(l.base) ? 'text-brand-700' : 'text-slate-600'}`}>
-                  {l.label} <ChevronDown className="h-4 w-4 transition group-hover:rotate-180" />
+                  <T>{l.label}</T> <ChevronDown className="h-4 w-4 transition group-hover:rotate-180" />
                 </button>
                 <div className="invisible absolute left-1/2 top-full w-72 -translate-x-1/2 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
                   <div className="card p-2 shadow-xl">
                     {l.children.map((c) => (
                       <Link key={c.to} to={c.to} className="block rounded-xl px-4 py-3 hover:bg-brand-50">
-                        <p className="text-sm font-semibold text-slate-900">{c.label}</p>
-                        <p className="text-xs text-slate-500">{c.desc}</p>
+                        <p className="text-sm font-semibold text-slate-900"><T>{c.label}</T></p>
+                        <p className="text-xs text-slate-500"><T>{c.desc}</T></p>
                       </Link>
                     ))}
                   </div>
                 </div>
               </li>
             ) : (
-              <li key={l.to}><NavLink to={l.to} end={l.to !== '/articles'} className={navCls}>{l.label}</NavLink></li>
+              <li key={l.to}><NavLink to={l.to} end={l.to !== '/articles'} className={navCls}><T>{l.label}</T></NavLink></li>
             ),
           )}
         </ul>
@@ -182,7 +187,7 @@ export default function Navbar() {
             </Link>
           ) : (
             <>
-              <Link to="/customer/login" className="btn-outline px-3 xl:px-4"><LogIn className="hidden h-4 w-4 xl:block" /> <span><span className="hidden xl:inline">Customer </span>Login</span></Link>
+              <Link to="/customer/login" className="btn-outline px-3 xl:px-4"><LogIn className="hidden h-4 w-4 xl:block" /> <span className="whitespace-nowrap"><span className="hidden 2xl:inline">Customer </span>Login</span></Link>
               <Link to="/customer/register" className="btn-primary px-3 xl:px-4"><UserPlus className="hidden h-4 w-4 xl:block" /> Register</Link>
             </>
           )}

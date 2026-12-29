@@ -6,6 +6,7 @@ import { Seo, PageLoader, Empty } from '../components/ui';
 import PageHero from '../components/PageHero';
 import ArticleCard from '../components/ArticleCard';
 import { reveal } from '../components/motion';
+import { fallbackArticleList } from '../lib/articleFallback';
 
 export default function Articles() {
   const [params, setParams] = useSearchParams();
@@ -20,9 +21,11 @@ export default function Articles() {
   useEffect(() => {
     let alive = true;
     setError(false);
-    api.get('/articles', { params: { category: cat === 'All' ? undefined : cat, q: query || undefined } })
+    const params = { category: cat === 'All' ? undefined : cat, q: query || undefined };
+    api.get('/articles', { params })
       .then((r) => alive && setData(r.data))
-      .catch(() => alive && setError(true));
+      // No API (e.g. static hosting): use the built-in copy of the articles.
+      .catch(() => fallbackArticleList(params).then((d) => alive && setData(d)).catch(() => alive && setError(true)));
     return () => { alive = false; };
   }, [cat, query]);
 

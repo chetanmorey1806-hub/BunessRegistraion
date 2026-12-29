@@ -19,7 +19,7 @@ export default function Contact() {
   return (
     <>
       <Seo title="Contact Us" description="Get in touch with RegisterNow for company registration, GST, tax and compliance services. Call, WhatsApp, email or visit our office." path="/contact" />
-      <PageHero eyebrow="Contact Us" title="Let’s talk about your business" subtitle="Have a question or need expert advice? Reach out — we usually respond within 30 minutes during office hours." crumbs={[{ label: 'Contact' }]} image="/images/office.jpg" />
+      <PageHero eyebrow="Contact Us" title="Let’s talk about your business" subtitle="Have a question or need expert advice? Reach out — we usually respond within 10 minutes during office hours." crumbs={[{ label: 'Contact' }]} image="/images/office.jpg" />
 
       <section className="section">
         <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.2fr]">

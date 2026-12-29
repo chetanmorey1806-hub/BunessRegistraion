@@ -8,6 +8,7 @@ import { PageLoader, Empty } from '../../components/ui';
 import { DocumentList, UploadBox } from '../../components/Documents';
 import { fmtDateTime } from '../../lib/utils';
 import { Tracker, statusLabel, statusTone } from './shared';
+import PaymentCard from './PaymentCard';
 
 export default function CustomerRequestDetail() {
   const { id } = useParams();
@@ -38,6 +39,7 @@ export default function CustomerRequestDetail() {
             <Tracker status={r.status} />
             {r.message && <p className="whitespace-pre-line rounded-xl bg-slate-50 p-4 text-sm text-slate-600">{r.message}</p>}
           </div>
+          <PaymentCard request={r} onPaid={reload} />
           {needed.length > 0 && (
             <div className="card p-6">
               <h2 className="font-bold">Documents usually needed</h2>

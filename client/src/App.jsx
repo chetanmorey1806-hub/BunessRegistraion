@@ -22,6 +22,8 @@ import PartnerRegister from './pages/PartnerRegister';
 import Contact from './pages/Contact';
 import Login from './pages/Login';
 import Articles from './pages/Articles';
+import Pricing from './pages/Pricing';
+import Faq from './pages/Faq';
 import ArticleDetail from './pages/ArticleDetail';
 import CustomerRegister from './pages/CustomerRegister';
 const Tools = lazy(() => import('./pages/tools/Tools'));
@@ -48,6 +50,7 @@ const CustomerDashboard = lazy(() => import('./pages/customer/CustomerDashboard'
 const CustomerNewRequest = lazy(() => import('./pages/customer/CustomerNewRequest'));
 const CustomerRequests = lazy(() => import('./pages/customer/CustomerRequests'));
 const CustomerRequestDetail = lazy(() => import('./pages/customer/CustomerRequestDetail'));
+const CustomerReceipt = lazy(() => import('./pages/customer/Receipt'));
 const CustomerProfile = lazy(() => import('./pages/customer/CustomerProfile'));
 
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
@@ -73,8 +76,19 @@ function ScrollToTop() {
   return null;
 }
 
+/** Sends a Google Analytics page view on every route change (only when GA is set up). */
+function usePageViews(pathname) {
+  useEffect(() => {
+    if (!window.gtag) return undefined;
+    // Small wait so the new page's <title> is in place.
+    const t = setTimeout(() => window.gtag('event', 'page_view', { page_path: pathname, page_location: window.location.href, page_title: document.title }), 400);
+    return () => clearTimeout(t);
+  }, [pathname]);
+}
+
 function PublicLayout() {
   const { pathname } = useLocation();
+  usePageViews(pathname);
   return (
     <>
       <ScrollProgress />
@@ -92,7 +106,8 @@ function PublicLayout() {
 
 function RequireRole({ role, partnerType, children }) {
   const { user } = useAuth();
-  if (!user || user.role !== role) return <Navigate to={`/${role}/login`} replace />;
+  const { pathname, search } = useLocation();
+  if (!user || user.role !== role) return <Navigate to={`/${role}/login?next=${encodeURIComponent(pathname + search)}`} replace />;
   if (partnerType && user.type !== partnerType) return <Navigate to="/partner" replace />;
   return children;
 }
@@ -116,6 +131,8 @@ export default function App() {
             <Route path="/partner/register" element={<PartnerRegister />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/articles" element={<Articles />} />
+            <Route path="/pricing" element={<Pricing />} />
+            <Route path="/faq" element={<Faq />} />
             <Route path="/articles/:slug" element={<ArticleDetail />} />
             <Route path="/tools" element={<Tools />} />
             <Route path="/tools/calculators" element={<Calculators />} />
@@ -149,6 +166,7 @@ export default function App() {
             <Route path="new" element={<CustomerNewRequest />} />
             <Route path="requests" element={<CustomerRequests />} />
             <Route path="requests/:id" element={<CustomerRequestDetail />} />
+            <Route path="receipts/:id" element={<CustomerReceipt />} />
             <Route path="profile" element={<CustomerProfile />} />
           </Route>
 

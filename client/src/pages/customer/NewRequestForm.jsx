@@ -5,8 +5,8 @@ import { api, errMsg } from '../../lib/api';
 import ServiceOptions from '../../components/ServiceOptions';
 import { Field, Spinner } from '../../components/ui';
 
-export default function NewRequestForm({ needPhone, onDone, initialService = '' }) {
-  const [form, setForm] = useState({ service: initialService, message: '', phone: '' });
+export default function NewRequestForm({ needPhone, onDone, initialService = '', initialMessage = '' }) {
+  const [form, setForm] = useState({ service: initialService, message: initialMessage, phone: '' });
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 

@@ -13,6 +13,7 @@ import { reveal, CountUp, RotatingWord, Blobs, SwipeHint } from '../components/m
 import SmartLink from '../components/SmartLink';
 import { getList, lines, listIcon } from '../lib/siteLists';
 import { HeroSlider, TestimonialSlider } from '../components/Slider';
+import GoogleReviews, { useGoogleReviews } from '../components/GoogleReviews';
 
 /** Small floating "status" cards around the hero form. */
 function FloatingCard({ icon: Icon, title, text, className, tone = 'bg-emerald-100 text-emerald-600' }) {
@@ -57,6 +58,7 @@ export default function Home() {
   const steps = getList(content, 'steps');
   const facts = getList(content, 'promo_facts');
   const testimonials = getList(content, 'testimonials');
+  const googleReviews = useGoogleReviews();
   const words = lines(content.hero_rotating);
   const slides = getList(content, 'hero_slides').filter((x) => x.title).map((x) => ({
     ...x, image: x.image || '/images/slide-experts.jpg', icon: listIcon(x.icon), points: lines(x.points),
@@ -262,10 +264,10 @@ export default function Home() {
       </section>
 
       {/* Testimonials */}
-      {testimonials.length > 0 && <section className="section bg-soft">
+      {(googleReviews || testimonials.length > 0) && <section className="section bg-soft">
         <div className="container-x">
-          <div {...reveal()}><SectionHeading eyebrow="Testimonials" title="What our clients & partners say" /></div>
-          <div {...reveal(100)}><TestimonialSlider items={testimonials} /></div>
+          <div {...reveal()}><SectionHeading eyebrow={googleReviews ? 'Google reviews' : 'Testimonials'} title="What our clients & partners say" /></div>
+          {googleReviews ? <GoogleReviews data={googleReviews} /> : <div {...reveal(100)}><TestimonialSlider items={testimonials} /></div>}
         </div>
       </section>}
 

@@ -3,6 +3,8 @@ import { q, one } from '../db.js';
 import { ah, required, pick, clean, HttpError } from '../utils/validate.js';
 import { requireAuth } from '../middleware/auth.js';
 import { upload, uploadImage, sendStoredFile } from '../utils/upload.js';
+import { notifyStatusChange } from '../utils/notify.js';
+import { listPayments } from '../utils/payments.js';
 import { escapeHtml, sendMail } from '../utils/mailer.js';
 import { deleteEnquiry, listEnquiryDocs, saveEnquiryDocs } from '../utils/enquiryDocs.js';
 import { saveDocs } from './partner.js';
@@ -209,19 +211,36 @@ router.get('/enquiries', ah(async (req, res) => {
   const where = []; const params = [];
   if (status) { where.push('status = ?'); params.push(status); }
   if (search) { where.push('(name LIKE ? OR phone LIKE ? OR email LIKE ? OR service LIKE ?)'); params.push(...Array(4).fill(like(search))); }
-  res.json(await q(`SELECT enquiries.*, (SELECT COUNT(*) FROM enquiry_documents d WHERE d.enquiry_id = enquiries.id) documents FROM enquiries ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY id DESC`, params));
+  res.json(await q(`SELECT enquiries.*, (SELECT COUNT(*) FROM enquiry_documents d WHERE d.enquiry_id = enquiries.id) documents,
+    (SELECT COALESCE(SUM(p.amount), 0) FROM payments p WHERE p.enquiry_id = enquiries.id AND p.status = 'paid') paid FROM enquiries ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY id DESC`, params));
 }));
 
 router.patch('/enquiries/:id', ah(async (req, res) => {
-  const data = pick(req.body, ['status', 'admin_notes']);
+  const data = pick(req.body, ['status', 'admin_notes', 'amount_due']);
   if (data.status && !['new', 'contacted', 'converted', 'closed'].includes(data.status)) throw new HttpError(400, 'Invalid status.');
-  await q('UPDATE enquiries SET ? WHERE id = ?', [data, req.params.id]);
-  res.json({ message: 'Enquiry updated.' });
+  if ('amount_due' in data) {
+    const n = data.amount_due === '' || data.amount_due === null ? null : Math.round(Number(data.amount_due) * 100) / 100;
+    if (n !== null && !(n >= 1 && n <= 10000000)) throw new HttpError(400, 'Amount must be between ₹1 and ₹1,00,00,000.');
+    data.amount_due = n;
+  }
+  const before = await one('SELECT * FROM enquiries WHERE id = ?', [req.params.id]);
+  if (!before) throw new HttpError(404, 'Enquiry not found.');
+  if (Object.keys(data).length) await q('UPDATE enquiries SET ? WHERE id = ?', [data, before.id]);
+  // Tell the customer automatically when the status really changes.
+  let sent = null;
+  if (data.status && data.status !== before.status && req.body.notify !== false) sent = await notifyStatusChange(before, data.status);
+  const told = sent ? [sent.email && 'email', sent.whatsapp && 'WhatsApp'].filter(Boolean) : [];
+  res.json({ message: told.length ? `Enquiry updated. Customer notified by ${told.join(' & ')}.` : 'Enquiry updated.' });
 }));
 
 router.delete('/enquiries/:id', ah(async (req, res) => {
   await deleteEnquiry(req.params.id);
   res.json({ message: 'Enquiry deleted.' });
+}));
+
+// Payments on a request
+router.get('/enquiries/:id/payments', ah(async (req, res) => {
+  res.json(await listPayments(req.params.id));
 }));
 
 // Documents exchanged with a customer on their request

@@ -203,7 +203,7 @@ INSERT IGNORE INTO services (slug, title, category, icon, short_desc, descriptio
  'GST registration is mandatory for businesses above the turnover threshold and for inter-state and e-commerce sellers. We prepare and file your application and respond to any department queries.',
  '["Eligibility check","Application filing","Query / clarification handling","GSTIN certificate"]',
  '["PAN of business / owner","Aadhaar","Photograph","Address proof","Bank statement / cancelled cheque"]',
- 999, '3–7 working days', 6),
+ 999, '2 working hours', 6),
 ('gst-return-filing', 'GST Return Filing', 'GST & Indirect Taxation', 'FileSpreadsheet',
  'Monthly / quarterly GSTR-1, GSTR-3B and annual returns filed on time.',
  'Avoid late fees and notices. A dedicated accountant reconciles your sales and purchases, claims eligible input tax credit and files your GST returns on time.',
@@ -348,7 +348,7 @@ CREATE TABLE IF NOT EXISTS customers (
   last_login_at DATETIME,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
--- password_resets, password_changed_at and enquiry_documents are also made by src/utils/migrate.js
+-- password_resets, password_changed_at, enquiry_documents, payments and enquiries.amount_due are made by src/utils/migrate.js
 -- enquiries.customer_id is added by src/utils/migrate.js (works on existing databases too)
 
 -- ---------------------------------------------------------------

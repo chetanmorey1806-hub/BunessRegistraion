@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { safeNext } from '../lib/utils';
 import toast from 'react-hot-toast';
 import { LogIn, ShieldCheck, Handshake, UserRound, Mail, Lock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -32,7 +33,9 @@ export default function Login({ role }) {
   const [busy, setBusy] = useState(false);
   const isAdmin = role === 'admin';
   const isCustomer = role === 'customer';
-  const home = isCustomer ? '/account' : `/${role}`;
+  const [params] = useSearchParams();
+  const next = safeNext(params.get('next'), role);
+  const home = next || (isCustomer ? '/account' : `/${role}`);
   const T = TEXT[role];
 
   if (user?.role === role) return <Navigate to={home} replace />;
@@ -104,7 +107,7 @@ export default function Login({ role }) {
             )}
             {isCustomer && (
               <div className="space-y-2 text-center text-sm text-slate-500">
-                <p>New to RegisterNow? <Link to="/customer/register" className="font-semibold text-brand-600">Create an account</Link></p>
+                <p>New to RegisterNow? <Link to={next ? `/customer/register?next=${encodeURIComponent(next)}` : '/customer/register'} className="font-semibold text-brand-600">Create an account</Link></p>
                 <p className="text-xs">Are you a partner? <Link to="/partner/login" className="font-semibold text-slate-600 hover:text-brand-600">Partner login</Link></p>
               </div>
             )}

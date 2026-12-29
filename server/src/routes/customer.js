@@ -7,6 +7,8 @@ import { requireAuth } from '../middleware/auth.js';
 import { upload, sendStoredFile, deleteStoredFile } from '../utils/upload.js';
 import { listEnquiryDocs, saveEnquiryDocs } from '../utils/enquiryDocs.js';
 import { notifyAdmin, detailsTable } from '../utils/mailer.js';
+import { razorpayReady, razorpayKeyId, createOrder, validSignature } from '../utils/razorpay.js';
+import { listPayments, paidTotal, balanceDue, markPaid } from '../utils/payments.js';
 
 const router = Router();
 router.use(requireAuth('customer'));
@@ -71,14 +73,50 @@ const uploadLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, message: 
 
 // Runs before the upload, so files are only accepted for the customer's own open request.
 const ownRequest = ah(async (req, res, next) => {
-  req.enquiry = await one('SELECT id, service, message, status, created_at FROM enquiries WHERE id = ? AND customer_id = ?', [req.params.id, req.user.id]);
+  req.enquiry = await one('SELECT id, service, message, status, amount_due, created_at FROM enquiries WHERE id = ? AND customer_id = ?', [req.params.id, req.user.id]);
   if (!req.enquiry) throw new HttpError(404, 'Request not found.');
   next();
 });
 const openOnly = (req, res, next) => next(req.enquiry.status === 'closed' ? new HttpError(400, 'This request is closed. Please raise a new request.') : undefined);
 
 router.get('/requests/:id', ownRequest, ah(async (req, res) => {
-  res.json({ ...req.enquiry, documents: await listEnquiryDocs(req.enquiry.id) });
+  const e = req.enquiry;
+  res.json({
+    ...e, documents: await listEnquiryDocs(e.id),
+    paid: await paidTotal(e.id), balance: await balanceDue(e), payments: await listPayments(e.id), online_payment: razorpayReady(),
+  });
+}));
+
+/* ---------------- Online payment (Razorpay) ---------------- */
+
+const payLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, message: { message: 'Too many payment attempts. Please try again later.' } });
+
+router.post('/requests/:id/pay', payLimiter, ownRequest, openOnly, ah(async (req, res) => {
+  const e = req.enquiry;
+  const amount = await balanceDue(e);
+  if (!(amount >= 1)) throw new HttpError(400, 'There is nothing to pay on this request right now.');
+  const c = req.customer;
+  const order = await createOrder({ amount, receipt: `req-${e.id}-${Date.now()}`.slice(0, 40), notes: { request: String(e.id), customer: String(c.id) } });
+  await q('INSERT INTO payments SET ?', [{
+    enquiry_id: e.id, customer_id: c.id, service: e.service, amount, gateway_order_id: order.id,
+    customer_name: c.name, customer_email: c.email, customer_phone: c.phone,
+  }]);
+  res.json({ key: razorpayKeyId(), order_id: order.id, amount: order.amount, currency: order.currency, name: c.name, email: c.email, phone: c.phone || '', description: e.service || `Request #${e.id}` });
+}));
+
+router.post('/payments/verify', payLimiter, ah(async (req, res) => {
+  const { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: signature } = req.body;
+  const own = await one('SELECT id FROM payments WHERE gateway_order_id = ? AND customer_id = ?', [String(orderId || ''), req.user.id]);
+  if (!own || !validSignature(orderId, paymentId, signature)) throw new HttpError(400, 'Payment could not be verified. If money was deducted, it will be confirmed shortly or refunded.');
+  const p = await markPaid(orderId, String(paymentId));
+  res.json({ message: `Payment received. Receipt ${p.receipt_no}.`, payment_id: p.id });
+}));
+
+// Receipt (only paid payments of this customer)
+router.get('/payments/:id', ah(async (req, res) => {
+  const p = await one("SELECT * FROM payments WHERE id = ? AND customer_id = ? AND status = 'paid'", [req.params.id, req.user.id]);
+  if (!p) throw new HttpError(404, 'Receipt not found.');
+  res.json(p);
 }));
 
 router.post('/requests/:id/documents', uploadLimiter, ownRequest, openOnly, upload.array('documents', 10), ah(async (req, res) => {
