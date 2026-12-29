@@ -925,8 +925,9 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 }
 
 /* Images wipe open as they scroll in */
-.reveal .img-zoom, .reveal.img-zoom { clip-path: inset(0 0 100% 0); transition: clip-path 1.2s cubic-bezier(.77,0,.18,1) calc(var(--delay, 0ms) + 120ms); }
-.reveal.is-visible .img-zoom, .reveal.is-visible.img-zoom { clip-path: inset(0); }
+/* Clip only the picture inside: a fully clipped .reveal box would never be seen as on screen. */
+.reveal .img-zoom > img, .reveal.img-zoom > img { clip-path: inset(0 0 100% 0); transition: clip-path 1.2s cubic-bezier(.77,0,.18,1) calc(var(--delay, 0ms) + 120ms), transform .9s cubic-bezier(.22,1,.36,1); }
+.reveal.is-visible .img-zoom > img, .reveal.is-visible.img-zoom > img { clip-path: inset(0); }
 
 /* Icons pop in after their card */
 @keyframes icon-in { 0% { scale: .3; rotate: -25deg; opacity: 0; } 60% { scale: 1.15; rotate: 6deg; opacity: 1; } 100% { scale: 1; rotate: 0deg; } }
@@ -999,6 +1000,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 @media (prefers-reduced-motion: reduce) {
   .page-in::before, .cursor-glow, .cursor-ring { display: none; }
   .hero-grid::before, .title-shine, .hero-title { animation: none !important; }
-  .reveal .img-zoom, .reveal .icon-pop { clip-path: none; opacity: 1; animation: none; }
+  .reveal .img-zoom > img, .reveal.img-zoom > img { clip-path: none; }
+  .reveal .icon-pop { opacity: 1; animation: none; }
 }
 @keyframes aurora-spin { to { transform: rotate(360deg); } }
