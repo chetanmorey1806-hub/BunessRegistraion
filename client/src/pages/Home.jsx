@@ -43,6 +43,12 @@ function ServiceMarquee({ services }) {
   );
 }
 
+/** "5000+" -> "5k+" for the small avatar bubble. */
+const shortCount = (v) => {
+  const n = Number(String(v).replace(/[^\d]/g, ''));
+  return n >= 1000 ? `${Math.floor(n / 1000)}k+` : String(v);
+};
+
 export default function Home() {
   const { content, services } = useSite();
 
@@ -73,6 +79,7 @@ export default function Home() {
 
       {/* Hero slider */}
       <HeroSlider
+        proof={content.stat_clients ? { count: content.stat_clients, short: shortCount(content.stat_clients) } : null}
         slides={[
           {
             image: '/images/slide-registration.jpg', icon: Star, eyebrow: `Trusted by ${content.stat_clients} businesses`,
