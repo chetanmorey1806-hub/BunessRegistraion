@@ -18,6 +18,7 @@ export const CATEGORY_NAMES = [
 const ROWS = [
   [
     { slug: 'private-limited-company', title: 'Private Limited Company Registration' },
+    ['public-limited-company', 'Public Limited Company Registration', 'Landmark', 'Register a public limited company that can have many shareholders and raise capital from the public.', 'Name approval support', 'DSC & DIN for directors', 'MOA & AOA drafting', 'Incorporation filing with PAN & TAN'],
     { slug: 'llp-registration', title: 'Limited Liability Partnership (LLP)', from: 'LLP Registration' },
     { slug: 'partnership-firm', title: 'Partnership Firm Registration' },
     { slug: 'proprietorship', title: 'Proprietorship Registration', from: 'Sole Proprietorship Registration' },

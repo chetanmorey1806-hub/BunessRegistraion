@@ -59,6 +59,17 @@ async function addVirtualOffice(conn) {
   }
 }
 
+/** Adds Public Limited Company and puts Private, Public, LLP and Partnership first in their category. */
+async function addPublicLimited(conn) {
+  for (const s of CATALOG.filter((x) => x.category === CATEGORY_NAMES[0])) {
+    if (s.isNew) {
+      const { isNew, ...row } = s;
+      await conn.query('INSERT IGNORE INTO services SET ?', [row]);
+    }
+    await conn.query('UPDATE services SET sort_order = ? WHERE slug = ?', [s.sort_order, s.slug]);
+  }
+}
+
 export async function migrate() {
   await ensureColumn('enquiries', 'customer_id', 'INT NULL, ADD INDEX idx_enquiries_customer (customer_id)');
   // New home page headline; a headline edited in Admin is left alone.
@@ -73,6 +84,7 @@ export async function migrate() {
   if (category?.type === 'enum') await q('ALTER TABLE services MODIFY category VARCHAR(80) NOT NULL');
   await once('service-catalog-8-categories', addServiceCatalog);
   await once('service-catalog-virtual-office', addVirtualOffice);
+  await once('service-public-limited-company', addPublicLimited);
   // Co-working spaces join as referral partners; `program` tells them apart.
   await ensureColumn('partners', 'program', "VARCHAR(30) NULL AFTER type");
 
