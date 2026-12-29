@@ -29,7 +29,7 @@ export default function CustomerDashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <StatCard icon={ClipboardList} label="Total requests" value={data.length} />
         <StatCard icon={Clock3} label="Open" value={open} tone="amber" />
         <StatCard icon={CheckCircle2} label="Work in progress" value={working} tone="green" />

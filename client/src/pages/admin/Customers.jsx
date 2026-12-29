@@ -25,7 +25,7 @@ export default function Customers() {
       <PageHeader title="Customers" subtitle="People who created an account on the website." actions={
         <button className="btn-outline" onClick={() => downloadCSV('customers.csv', data, [['name', 'Name'], ['email', 'Email'], ['phone', 'Phone'], ['city', 'City'], ['signup_method', 'Signed up with'], ['requests', 'Requests'], ['created_at', 'Joined'], ['last_login_at', 'Last login']])}><Download className="h-4 w-4" /> Export CSV</button>
       } />
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="stagger mb-6 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <StatCard icon={UsersRound} label="Total customers" value={data.length} />
         <StatCard icon={UserPlus} label="Joined in last 30 days" value={recent} tone="green" />
         <StatCard icon={ClipboardList} label="Service requests" value={data.reduce((s, c) => s + c.requests, 0)} tone="violet" />

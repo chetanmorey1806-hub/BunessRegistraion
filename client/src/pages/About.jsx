@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Target, Eye, HeartHandshake, Award, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
+import { getList } from '../lib/siteLists';
 import { Seo } from '../components/ui';
 import PageHero, { SectionHeading } from '../components/PageHero';
 import { reveal, CountUp, SwipeHint } from '../components/motion';
@@ -9,14 +10,6 @@ const VALUES = [
   { icon: Target, title: 'Our Mission', text: 'To make business registration and compliance simple, affordable and stress-free for every Indian entrepreneur.' },
   { icon: Eye, title: 'Our Vision', text: 'To become India’s most trusted compliance partner for startups, MSMEs and the professionals who serve them.' },
   { icon: HeartHandshake, title: 'Our Values', text: 'Integrity, transparency and accountability in every filing — we treat your business like our own.' },
-];
-
-// NOTE: sample team names & stock photos — replace with your real team before going live.
-const TEAM = [
-  { name: 'CA Anil Kulkarni', role: 'Founder & Managing Partner', photo: '/images/team-1.jpg' },
-  { name: 'CS Neha Joshi', role: 'Head – Corporate Compliance', photo: '/images/team-2.jpg' },
-  { name: 'Adv. Rohan Patil', role: 'Legal & IP Advisor', photo: '/images/team-3.jpg' },
-  { name: 'Sneha Pawar', role: 'Partner Relations Manager', photo: '/images/team-4.jpg' },
 ];
 
 const GALLERY = [
@@ -30,6 +23,7 @@ const GALLERY = [
 
 export default function About() {
   const { content } = useSite();
+  const team = getList(content, 'team');
   return (
     <>
       <Seo title="About Us" description="Learn about RegisterNow — a team of Chartered Accountants, Company Secretaries and legal experts helping Indian businesses stay compliant." path="/about" />
@@ -101,14 +95,14 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section">
+      {team.length > 0 && <section className="section">
         <div className="container-x">
           <SectionHeading eyebrow="Leadership" title="Meet the experts behind RegisterNow" />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {TEAM.map((m, i) => (
+            {team.map((m, i) => (
               <div key={m.name} {...reveal(i * 120, 'zoom', 'card card-hover group p-6 text-center')}>
                 <div className="img-zoom relative mx-auto mb-4 h-32 w-32 rounded-full ring-4 ring-brand-100 transition group-hover:ring-brand-500">
-                  <img src={m.photo} alt={m.name} className="h-full w-full rounded-full object-cover" loading="lazy" />
+                  <img src={m.photo || '/images/office.jpg'} alt={m.name} className="h-full w-full rounded-full object-cover" loading="lazy" />
                 </div>
                 <h3 className="font-bold">{m.name}</h3>
                 <p className="text-sm text-slate-500">{m.role}</p>
@@ -119,7 +113,7 @@ export default function About() {
             <Award className="h-5 w-5 text-accent-500" /> Registered professionals with ICAI, ICSI and Bar Council of India
           </div>
         </div>
-      </section>
+      </section>}
     </>
   );
 }

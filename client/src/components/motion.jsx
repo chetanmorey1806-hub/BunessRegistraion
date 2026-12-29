@@ -28,6 +28,37 @@ export const reveal = (delay = 0, anim, extra = '') => ({
   ...(anim ? { 'data-anim': anim } : {}),
 });
 
+/** Glowing spotlight and a ring that follow the mouse (mouse/trackpad only). */
+export function CursorFx() {
+  const glow = useRef(null);
+  const ring = useRef(null);
+  useEffect(() => {
+    if (!window.matchMedia('(pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const root = document.documentElement;
+    let x = -100, y = -100, rx = -100, ry = -100, frame = 0;
+    const tick = () => {
+      rx += (x - rx) * 0.2; ry += (y - ry) * 0.2;
+      if (glow.current) glow.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      if (ring.current) ring.current.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+      frame = Math.abs(x - rx) + Math.abs(y - ry) > 0.3 ? requestAnimationFrame(tick) : 0;
+    };
+    const move = (e) => {
+      x = e.clientX; y = e.clientY;
+      root.classList.add('cursor-on');
+      ring.current?.classList.toggle('is-link', !!e.target.closest?.('a, button, select, [role="tab"], label'));
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    const leave = () => root.classList.remove('cursor-on');
+    window.addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('pointerleave', leave);
+    return () => {
+      window.removeEventListener('pointermove', move); document.removeEventListener('pointerleave', leave);
+      cancelAnimationFrame(frame); root.classList.remove('cursor-on');
+    };
+  }, []);
+  return <><div ref={glow} className="cursor-glow" aria-hidden="true" /><div ref={ring} className="cursor-ring" aria-hidden="true" /></>;
+}
+
 /** Counts up to a value like "5000+" or "120+" when it scrolls into view. */
 export function CountUp({ value, duration = 1600 }) {
   const ref = useRef(null);

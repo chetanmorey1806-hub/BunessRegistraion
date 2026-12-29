@@ -23,7 +23,7 @@ export default function PageHero({ eyebrow, title, subtitle, crumbs = [], childr
           ))}
         </nav>
         {eyebrow && <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-accent-400">{eyebrow}</p>}
-        <h1 className="max-w-3xl text-3xl font-extrabold leading-tight text-white md:text-5xl">{title}</h1>
+        <h1 className="hero-title max-w-3xl text-3xl font-extrabold leading-tight md:text-5xl">{title}</h1>
         {subtitle && <p className="mt-4 max-w-2xl text-base text-brand-100 md:text-lg">{subtitle}</p>}
         {children}
       </div>
@@ -40,7 +40,7 @@ export function SectionHeading({ eyebrow, title, subtitle, center = true }) {
           {eyebrow}
         </p>
       )}
-      <h2 className="text-[1.7rem] font-extrabold leading-tight tracking-tight sm:text-3xl md:text-4xl">{title}</h2>
+      <h2 className="title-shine text-[1.7rem] font-extrabold leading-tight tracking-tight sm:text-3xl md:text-4xl">{title}</h2>
       <span className={`heading-bar ${center ? 'center' : ''}`} aria-hidden="true" />
       {subtitle && <p className="mt-4 text-[0.95rem] leading-relaxed text-slate-500 md:text-base">{subtitle}</p>}
     </div>

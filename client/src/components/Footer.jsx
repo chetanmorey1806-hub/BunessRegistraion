@@ -15,8 +15,8 @@ export default function Footer() {
             Your trusted partner for business registration, taxation and compliance across India.
           </p>
           <div className="mt-5 flex gap-3">
-            {[[Facebook, content.facebook, 'Facebook'], [Instagram, content.instagram, 'Instagram'], [Linkedin, content.linkedin, 'LinkedIn']].map(([Icon, href, name]) => (
-              <a key={name} href={href || '#'} aria-label={name} target="_blank" rel="noreferrer" className="rounded-lg bg-white/10 p-2 hover:bg-white/20"><Icon className="h-4 w-4" /></a>
+            {[[Facebook, content.facebook, 'Facebook'], [Instagram, content.instagram, 'Instagram'], [Linkedin, content.linkedin, 'LinkedIn']].filter(([, href]) => /^https?:/i.test(href)).map(([Icon, href, name]) => (
+              <a key={name} href={href} aria-label={name} target="_blank" rel="noreferrer" className="rounded-lg bg-white/10 p-2 hover:bg-white/20"><Icon className="h-4 w-4" /></a>
             ))}
           </div>
         </div>

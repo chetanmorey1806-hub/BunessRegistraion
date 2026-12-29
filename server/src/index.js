@@ -16,6 +16,7 @@ import whatsappRoutes from './routes/whatsapp.js';
 import customerRoutes from './routes/customer.js';
 import { ensureDefaultAdmin } from './utils/ensureAdmin.js';
 import { migrate } from './utils/migrate.js';
+import { IMAGE_DIR } from './utils/upload.js';
 import { pool } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -33,6 +34,9 @@ app.use('/api/partner', partnerRoutes);
 app.use('/api/customer', customerRoutes);
 app.use('/api/admin/whatsapp', whatsappRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/images', express.static(IMAGE_DIR, {
+  index: false, maxAge: '30d', immutable: true, setHeaders: (res) => res.set('Cross-Origin-Resource-Policy', 'cross-origin'),
+}));
 app.use('/api', publicRoutes);
 app.use('/api', (_req, res) => res.status(404).json({ message: 'Not found.' }));
 
@@ -47,7 +51,7 @@ if (fs.existsSync(clientDist)) {
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
   if (err instanceof multer.MulterError) {
-    return res.status(400).json({ message: err.code === 'LIMIT_FILE_SIZE' ? 'Each file must be under 10 MB.' : err.message });
+    return res.status(400).json({ message: err.code === 'LIMIT_FILE_SIZE' ? (err.field === 'image' ? 'The photo must be under 5 MB.' : 'Each file must be under 10 MB.') : err.message });
   }
   if (err.status) return res.status(err.status).json({ message: err.message });
   if (err.message?.startsWith('Only PDF')) return res.status(400).json({ message: err.message });

@@ -5,7 +5,7 @@ export const SERVICE_CATEGORIES = [
   {
     name: 'Business Registration & Incorporation', short: 'Registration', icon: Building2, image: '/images/slide-registration.jpg',
     tagline: 'Start Your Business the Right Way', text: 'Get your business legally established with expert assistance.',
-    theme: { grad: 'from-brand-500 to-brand-700', glow: '31 86 184', soft: 'bg-brand-50 text-brand-700' },
+    theme: { grad: 'from-brand-500 to-brand-700', glow: '90 63 220', soft: 'bg-brand-50 text-brand-700' },
   },
   {
     name: 'GST & Indirect Taxation', short: 'GST', icon: Receipt, image: '/images/slide-tax.jpg',

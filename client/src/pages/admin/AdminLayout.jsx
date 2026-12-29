@@ -10,12 +10,12 @@ const NAV = [
   { to: '/admin/enquiries', label: 'Website Enquiries', icon: Inbox },
   { to: '/admin/customers', label: 'Customers', icon: Contact },
   { to: '/admin/partner-enquiries', label: 'Partner Enquiries', icon: LifeBuoy },
-  { to: '/admin/whatsapp', label: 'WhatsApp Wallet', icon: Wallet },
+  { group: 'WhatsApp', to: '/admin/whatsapp', label: 'WhatsApp Wallet', icon: Wallet },
   { to: '/admin/whatsapp-templates', label: 'WhatsApp Templates', icon: MessageSquareText },
-  { to: '/admin/services', label: 'Services', icon: Layers },
+  { group: 'Website', to: '/admin/services', label: 'Services', icon: Layers },
   { to: '/admin/articles', label: 'Articles', icon: Newspaper },
   { to: '/admin/content', label: 'Website Content', icon: FileEdit },
-  { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
+  { group: 'More', to: '/admin/reports', label: 'Reports', icon: BarChart3 },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 

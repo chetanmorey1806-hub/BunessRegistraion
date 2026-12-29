@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { q, one } from '../db.js';
 import { ah, required, pick, clean, HttpError } from '../utils/validate.js';
 import { requireAuth } from '../middleware/auth.js';
-import { upload, sendStoredFile } from '../utils/upload.js';
+import { upload, uploadImage, sendStoredFile } from '../utils/upload.js';
 import { escapeHtml, sendMail } from '../utils/mailer.js';
 import { deleteEnquiry, listEnquiryDocs, saveEnquiryDocs } from '../utils/enquiryDocs.js';
 import { saveDocs } from './partner.js';
@@ -377,10 +377,16 @@ router.patch('/customers/:id', ah(async (req, res) => {
 
 router.put('/content', ah(async (req, res) => {
   const entries = Object.entries(req.body || {}).filter(([k]) => /^[a-z0-9_]{1,80}$/.test(k));
+  if (entries.some(([, v]) => Buffer.byteLength(String(v ?? '')) > 60000)) throw new HttpError(400, 'This text is too long to save.');
   for (const [k, v] of entries) {
     await q('INSERT INTO site_content (content_key, content_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE content_value = VALUES(content_value)', [k, clean(String(v ?? ''))]);
   }
   res.json({ message: 'Website content saved.' });
+}));
+
+router.post('/images', uploadImage.single('image'), ah(async (req, res) => {
+  if (!req.file) throw new HttpError(400, 'Please choose a photo.');
+  res.status(201).json({ name: req.file.filename });
 }));
 
 /* ---------------- Reports ---------------- */

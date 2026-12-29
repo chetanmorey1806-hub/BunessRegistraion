@@ -18,7 +18,7 @@ export default function PartnerDashboard() {
       <>
         <PageHeader title={`Welcome back, ${user.name.split(' ')[0]} 👋`} subtitle={`Your commission rate: ${data.commission_rate}% of professional fee`}
           actions={<Link to="/partner/leads?new=1" className="btn-primary"><Plus className="h-4 w-4" /> Submit new lead</Link>} />
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <StatCard icon={UserPlus} label="Total leads" value={sum('submitted', 'contacted', 'in_progress', 'converted', 'rejected')} />
           <StatCard icon={Clock} label="In pipeline" value={sum('submitted', 'contacted', 'in_progress')} tone="violet" />
           <StatCard icon={CheckCircle2} label="Converted" value={s.converted || 0} tone="green" />
@@ -46,7 +46,7 @@ export default function PartnerDashboard() {
     <>
       <PageHeader title={`Welcome back, ${user.name.split(' ')[0]} 👋`} subtitle="Manage your clients and track service orders"
         actions={<Link to="/partner/requests?new=1" className="btn-primary"><Plus className="h-4 w-4" /> New service request</Link>} />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard icon={ClipboardList} label="Total orders" value={Object.values(s).reduce((a, b) => a + b, 0)} />
         <StatCard icon={Loader} label="In progress" value={sum('received', 'documents_pending', 'in_progress', 'submitted_to_govt')} tone="violet" />
         <StatCard icon={CheckCircle2} label="Completed" value={s.completed || 0} tone="green" />

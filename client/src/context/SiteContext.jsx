@@ -13,6 +13,11 @@ const DEFAULT_CONTENT = {
   map_query: 'FC Road, Pune, Maharashtra',
   about_text: 'RegisterNow is a team of Chartered Accountants, Company Secretaries and legal professionals helping entrepreneurs, startups and MSMEs launch and run compliant businesses.',
   stat_clients: '5000+', stat_services: '30+', stat_partners: '250+', stat_cities: '120+',
+  hero_rotating: 'Private Limited Company\nGST Registration\nTrademark\nLLP\nIncome Tax Return\nFSSAI License',
+  promo_badge: 'Startup offer', promo_title: 'Launch your', promo_highlight: 'startup in 7 days',
+  promo_text: 'Private Limited Company registration with DSC, DIN, PAN, TAN and bank account support — everything a new company needs to start trading.',
+  promo_price: '₹6,999', promo_button: 'Start now', promo_link: '/services/private-limited-company',
+  cta_title: 'Ready to start your business journey?', cta_text: 'Talk to an expert today — the first consultation is free.',
   facebook: '#', instagram: '#', linkedin: '#',
 };
 

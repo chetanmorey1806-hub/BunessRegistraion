@@ -2,11 +2,13 @@ import { useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import ErrorBoundary from './components/ErrorBoundary';
 import WhatsAppButton from './components/WhatsAppButton';
 import MobileTabBar from './components/MobileTabBar';
 import ResponsiveTables from './components/ResponsiveTables';
 import { PageLoader } from './components/ui';
-import { RevealObserver, ScrollProgress } from './components/motion';
+import { RevealObserver, ScrollProgress, CursorFx } from './components/motion';
+import { BackToTop, Ripples } from './components/Effects';
 import { useAuth } from './context/AuthContext';
 
 import Home from './pages/Home';
@@ -77,10 +79,12 @@ function PublicLayout() {
     <>
       <ScrollProgress />
       <RevealObserver />
+      <CursorFx />
       <Navbar />
-      <main key={pathname} className="animate-fade-in"><Outlet /></main>
-      <div className="pb-tabbar bg-[#08152f]"><Footer /></div>
+      <main key={pathname} className="page-in"><ErrorBoundary><Outlet /></ErrorBoundary></main>
+      <div className="pb-tabbar bg-[#140f36]"><Footer /></div>
       <WhatsAppButton />
+      <BackToTop />
       <MobileTabBar />
     </>
   );
@@ -98,6 +102,7 @@ export default function App() {
     <>
       <ScrollToTop />
       <ResponsiveTables />
+      <Ripples />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route element={<PublicLayout />}>

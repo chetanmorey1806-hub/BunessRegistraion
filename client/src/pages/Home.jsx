@@ -1,8 +1,6 @@
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, CheckCircle2, ShieldCheck, Clock, Headphones, IndianRupee, Star, Users, Building2,
-  FileCheck2, MessagesSquare, Rocket, Handshake, Layers, BadgeCheck, TrendingUp, Sparkles,
-  Award, Timer, Wallet,
+  ArrowRight, CheckCircle2, Star, Users, Building2, Rocket, Handshake, Layers, Sparkles,
 } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { Seo } from '../components/ui';
@@ -12,31 +10,9 @@ import EnquiryForm from '../components/EnquiryForm';
 import { iconFor } from '../lib/utils';
 import { SERVICE_CATEGORIES, categoryLink, topServices } from '../lib/categories';
 import { reveal, CountUp, RotatingWord, Blobs, SwipeHint } from '../components/motion';
+import SmartLink from '../components/SmartLink';
+import { getList, lines, listIcon } from '../lib/siteLists';
 import { HeroSlider, TestimonialSlider } from '../components/Slider';
-
-const WHY = [
-  { icon: ShieldCheck, title: 'Expert Professionals', text: 'CAs, CSs and legal experts with years of hands-on experience.' },
-  { icon: IndianRupee, title: 'Transparent Pricing', text: 'Clear packages with no hidden charges — pay only for what you need.' },
-  { icon: Clock, title: 'On-Time Delivery', text: 'Defined timelines and proactive reminders for every due date.' },
-  { icon: Headphones, title: 'Dedicated Support', text: 'A single point of contact on call, email and WhatsApp.' },
-];
-
-const STEPS = [
-  { icon: MessagesSquare, title: 'Free Consultation', text: 'Tell us about your business and we recommend the right structure and services.' },
-  { icon: FileCheck2, title: 'Share Documents', text: 'Upload documents online — our team verifies and prepares all filings.' },
-  { icon: Rocket, title: 'Filing & Follow-up', text: 'We file with the authorities and track the application until approval.' },
-  { icon: CheckCircle2, title: 'Delivered', text: 'Receive your certificates and stay compliant with our reminders.' },
-];
-
-// NOTE: sample testimonials & stock photos — replace with real client reviews before going live.
-const TESTIMONIALS = [
-  { name: 'Priya Deshmukh', role: 'Founder, Craftory Studio', photo: '/images/person-1.jpg', text: 'RegisterNow incorporated our Pvt Ltd company in just 8 days. Everything was handled online and the team kept us updated at every step.' },
-  { name: 'Rahul Mehta', role: 'Chartered Accountant, Partner', photo: '/images/person-2.jpg', text: 'The white-label program lets me offer company registration to my clients under my own brand. Turnaround is fast and the portal is easy to use.' },
-  { name: 'Sameer Khan', role: 'Owner, SK Traders', photo: '/images/person-3.jpg', text: 'GST registration and monthly returns are now completely hassle-free. Very responsive team and reasonable fees.' },
-  { name: 'Kavita Rao', role: 'Co-founder, GreenLeaf Foods', photo: '/images/person-4.jpg', text: 'From FSSAI licence to trademark filing, RegisterNow handled everything for our food brand. Clear pricing and genuinely helpful experts.' },
-];
-
-const ROTATING = ['Private Limited Company', 'GST Registration', 'Trademark', 'LLP', 'Income Tax Return', 'FSSAI License'];
 
 /** Small floating "status" cards around the hero form. */
 function FloatingCard({ icon: Icon, title, text, className, tone = 'bg-emerald-100 text-emerald-600' }) {
@@ -70,8 +46,19 @@ function ServiceMarquee({ services }) {
 export default function Home() {
   const { content, services } = useSite();
 
+  const cards = getList(content, 'hero_cards');
+  const whyUs = getList(content, 'why_us');
+  const steps = getList(content, 'steps');
+  const facts = getList(content, 'promo_facts');
+  const testimonials = getList(content, 'testimonials');
+  const words = lines(content.hero_rotating);
+  const slides = getList(content, 'hero_slides').filter((x) => x.title).map((x) => ({
+    ...x, image: x.image || '/images/slide-experts.jpg', icon: listIcon(x.icon), points: lines(x.points),
+    cta: { to: x.link, label: x.button || 'Learn more' }, cta2: x.button2 ? { to: x.link2, label: x.button2 } : null,
+  }));
+
   const stats = [
-    { label: 'Happy Clients', value: content.stat_clients, icon: Users, grad: 'from-brand-500 to-brand-700', glow: '31 86 184' },
+    { label: 'Happy Clients', value: content.stat_clients, icon: Users, grad: 'from-brand-500 to-brand-700', glow: '90 63 220' },
     { label: 'Services Offered', value: content.stat_services, icon: Layers, grad: 'from-violet-500 to-fuchsia-600', glow: '139 92 246' },
     { label: 'Business Partners', value: content.stat_partners, icon: Handshake, grad: 'from-amber-400 to-orange-500', glow: '245 158 11' },
     { label: 'Cities Served', value: content.stat_cities, icon: Building2, grad: 'from-emerald-400 to-emerald-600', glow: '16 185 129' },
@@ -90,36 +77,16 @@ export default function Home() {
           {
             image: '/images/slide-registration.jpg', icon: Star, eyebrow: `Trusted by ${content.stat_clients} businesses`,
             title: content.hero_title,
-            text: <>Get your <RotatingWord words={ROTATING} className="font-semibold text-gradient" /> done online. {content.hero_subtitle}</>,
+            text: <>{words.length > 0 && <>Get your <RotatingWord words={words} className="font-semibold text-gradient" /> done online. </>}{content.hero_subtitle}</>,
             points: ['100% online process', 'Expert CA / CS team', 'No hidden charges', 'Fast turnaround'],
             cta: { to: '/services', label: 'Explore Services' }, cta2: { to: '/contact', label: 'Free Consultation' },
           },
-          {
-            image: '/images/slide-tax.jpg', icon: IndianRupee, eyebrow: 'GST & Income Tax',
-            title: 'Stress-free GST & tax filing, every month',
-            text: 'GST registration, monthly returns, TDS and ITR filing handled by qualified accountants — with reminders before every due date.',
-            points: ['GSTR-1 & 3B on time', 'ITC reconciliation', 'ITR for all', 'Notice support'],
-            cta: { to: '/services/gst-registration', label: 'Get GST Registration' }, cta2: { to: '/services', label: 'All tax services' },
-          },
-          {
-            image: '/images/slide-experts.jpg', icon: Award, eyebrow: 'Compliance Experts',
-            title: 'A team of CAs & CSs on your side',
-            text: 'ROC annual filings, accounting, trademark and licences — one expert team keeps your business compliant all year round.',
-            points: ['ROC & MCA filings', 'Bookkeeping & payroll', 'Trademark & IP', 'Dedicated manager'],
-            cta: { to: '/about', label: 'Meet Our Experts' }, cta2: { to: '/contact', label: 'Talk to us' },
-          },
-          {
-            image: '/images/slide-partners.jpg', icon: Handshake, eyebrow: 'Partnership Program',
-            title: 'Partner with us & grow your income',
-            text: 'Refer clients and earn up to 20% commission, or offer 30+ services under your own brand with our white-label program.',
-            points: ['Up to 20% commission', 'White-label portal', 'Live order tracking', 'Monthly payouts'],
-            cta: { to: '/partner/register', label: 'Become a Partner' }, cta2: { to: '/referral-partner', label: 'How it works' },
-          },
+          ...slides,
         ]}
         aside={
           <div className="relative animate-fade-up [animation-delay:300ms]">
-            <FloatingCard icon={BadgeCheck} title="GSTIN Approved" text="in 2 working hours" className="-left-12 -top-9 animate-float" />
-            <FloatingCard icon={TrendingUp} title="₹12,400 earned" text="Referral commission" className="-right-6 -bottom-12 animate-float-slow" tone="bg-accent-400/25 text-amber-700" />
+            {cards[0] && <FloatingCard icon={listIcon(cards[0].icon)} title={cards[0].title} text={cards[0].text} className="-left-12 -top-9 animate-float" />}
+            {cards[1] && <FloatingCard icon={listIcon(cards[1].icon)} title={cards[1].title} text={cards[1].text} className="-right-6 -bottom-12 animate-float-slow" tone="bg-accent-400/25 text-amber-700" />}
             <div className="absolute -inset-1 rounded-[1.4rem] bg-gradient-to-r from-accent-400 via-brand-400 to-violet-500 opacity-70 blur-md animate-gradient [background-size:200%_200%]" aria-hidden="true" />
             <div className="card form-card relative border-0 p-6 text-slate-700 shadow-2xl sm:p-8" id="callback">
               <EnquiryForm source="home" compact title="Get a free callback in 10 minutes" />
@@ -192,13 +159,13 @@ export default function Home() {
           <div>
             <div {...reveal()}><SectionHeading center={false} eyebrow="Why RegisterNow" title="Built for founders who value time and trust" subtitle="We combine professional expertise with simple online processes so you can launch and grow without paperwork headaches." /></div>
             <div className="snap-row sm:grid-cols-2 sm:!gap-5">
-              {WHY.map(({ icon: Icon, title, text }, i) => (
-                <div key={title} {...reveal(i * 120, 'zoom', 'card card-hover group p-5')}>
+              {whyUs.map(({ icon, title, text }, i) => { const Icon = listIcon(icon); return (
+                <div key={i} {...reveal(i * 120, 'zoom', 'card card-hover group p-5')}>
                   <div className="icon-pop mb-3 inline-flex rounded-xl bg-brand-600 p-2.5 text-white shadow-lg shadow-brand-600/30"><Icon className="h-5 w-5" /></div>
                   <h3 className="font-bold">{title}</h3>
                   <p className="mt-1.5 text-sm text-slate-500">{text}</p>
                 </div>
-              ))}
+              ); })}
             </div>
             <SwipeHint />
           </div>
@@ -208,12 +175,12 @@ export default function Home() {
       {/* Process */}
       <section className="section bg-soft">
         <div className="container-x">
-          <div {...reveal()}><SectionHeading eyebrow="How it works" title="Simple 4-step process" /></div>
+          <div {...reveal()}><SectionHeading eyebrow="How it works" title={`Simple ${steps.length}-step process`} /></div>
           <div className="relative">
-          <div className="absolute left-0 right-0 top-12 hidden h-0.5 bg-gradient-to-r from-brand-100 via-brand-400 to-brand-100 md:block" aria-hidden="true" />
+          <div className="step-line reveal absolute left-0 right-0 top-12 hidden h-0.5 bg-gradient-to-r from-brand-100 via-brand-400 to-brand-100 md:block" aria-hidden="true" />
           <ol className="snap-row relative sm:grid-cols-2 md:grid-cols-4">
-            {STEPS.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} {...reveal(i * 150)}>
+            {steps.map(({ icon, title, text }, i) => { const Icon = listIcon(icon); return (
+              <li key={i} {...reveal(i * 150)}>
                 <div className="card card-hover relative h-full p-6">
                   <span className="absolute right-5 top-4 text-4xl font-extrabold text-slate-100">0{i + 1}</span>
                   <div className="icon-pop relative mb-4 inline-flex rounded-xl bg-brand-50 p-3 text-brand-600"><Icon className="h-7 w-7" /></div>
@@ -221,7 +188,7 @@ export default function Home() {
                   <p className="mt-2 text-sm text-slate-500">{text}</p>
                 </div>
               </li>
-            ))}
+            ); })}
           </ol>
           <SwipeHint />
           </div>
@@ -229,30 +196,30 @@ export default function Home() {
       </section>
 
       {/* Promo banner */}
-      <section className="relative isolate overflow-hidden py-20 text-white md:py-28">
+      {content.promo_title && <section className="relative isolate overflow-hidden py-20 text-white md:py-28">
         <img src="/images/banner-startup.jpg" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" loading="lazy" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-950/95 via-brand-950/80 to-brand-900/40" />
         <div className="container-x grid items-center gap-10 lg:grid-cols-[1.3fr_1fr]">
           <div {...reveal(0, 'left')}>
-            <span className="inline-flex items-center gap-2 rounded-full bg-accent-500 px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-900"><Rocket className="h-3.5 w-3.5" /> Startup offer</span>
-            <h2 className="mt-5 text-3xl font-extrabold leading-tight text-white md:text-5xl">Launch your <span className="text-gradient">startup in 7 days</span></h2>
-            <p className="mt-4 max-w-xl text-brand-100 md:text-lg">Private Limited Company registration with DSC, DIN, PAN, TAN and bank account support — everything a new company needs to start trading.</p>
+            {content.promo_badge && <span className="inline-flex items-center gap-2 rounded-full bg-accent-500 px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-900"><Rocket className="h-3.5 w-3.5" /> {content.promo_badge}</span>}
+            <h2 className="mt-5 text-3xl font-extrabold leading-tight text-white md:text-5xl">{content.promo_title} <span className="text-gradient">{content.promo_highlight}</span></h2>
+            <p className="mt-4 max-w-xl text-brand-100 md:text-lg">{content.promo_text}</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link to="/services/private-limited-company" className="btn-accent group px-6 py-3 text-base">Start now <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
-              <p className="text-sm text-brand-100">Starting at <span className="text-2xl font-extrabold text-white">₹6,999</span></p>
+              <SmartLink to={content.promo_link} className="btn-accent group px-6 py-3 text-base">{content.promo_button} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></SmartLink>
+              {content.promo_price && <p className="text-sm text-brand-100">Starting at <span className="text-2xl font-extrabold text-white">{content.promo_price}</span></p>}
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3 sm:gap-4">
-            {[[Timer, '7–10', 'working days'], [FileCheck2, '100%', 'online process'], [Wallet, '₹0', 'hidden fees']].map(([Icon, big, small], i) => (
-              <div key={small} {...reveal(i * 120, 'zoom', 'rounded-2xl border border-white/15 bg-white/10 p-4 text-center backdrop-blur-md sm:p-5')}>
+            {facts.map(({ icon, title: big, text: small }, i) => { const Icon = listIcon(icon); return (
+              <div key={i} {...reveal(i * 120, 'zoom', 'rounded-2xl border border-white/15 bg-white/10 p-4 text-center backdrop-blur-md sm:p-5')}>
                 <Icon className="mx-auto h-6 w-6 text-accent-400" />
                 <p className="mt-2 text-xl font-extrabold text-white sm:text-2xl">{big}</p>
                 <p className="text-[11px] text-brand-100 sm:text-xs">{small}</p>
               </div>
-            ))}
+            ); })}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Partnership */}
       <section className="section">
@@ -288,12 +255,12 @@ export default function Home() {
       </section>
 
       {/* Testimonials */}
-      <section className="section bg-soft">
+      {testimonials.length > 0 && <section className="section bg-soft">
         <div className="container-x">
           <div {...reveal()}><SectionHeading eyebrow="Testimonials" title="What our clients & partners say" /></div>
-          <div {...reveal(100)}><TestimonialSlider items={TESTIMONIALS} /></div>
+          <div {...reveal(100)}><TestimonialSlider items={testimonials} /></div>
         </div>
-      </section>
+      </section>}
 
       {/* CTA */}
       <section className="section">
@@ -303,8 +270,8 @@ export default function Home() {
             <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-950/95 via-brand-900/85 to-brand-800/70" />
             <Blobs />
             <div className="relative">
-              <h2 className="flex items-center justify-center gap-2 text-2xl font-extrabold text-white md:justify-start md:text-3xl"><Sparkles className="h-7 w-7 animate-float text-accent-400" /> Ready to start your business journey?</h2>
-              <p className="mt-2 text-brand-100">Talk to an expert today — the first consultation is free.</p>
+              <h2 className="flex items-center justify-center gap-2 text-2xl font-extrabold text-white md:justify-start md:text-3xl"><Sparkles className="h-7 w-7 animate-float text-accent-400" /> {content.cta_title}</h2>
+              <p className="mt-2 text-brand-100">{content.cta_text}</p>
             </div>
             <div className="relative flex flex-wrap justify-center gap-3">
               <a href={`tel:${content.phone}`} className="btn-accent px-6 py-3">Call {content.phone}</a>

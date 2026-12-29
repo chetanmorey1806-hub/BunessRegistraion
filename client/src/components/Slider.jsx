@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import SmartLink from './SmartLink';
 import { ChevronLeft, ChevronRight, Quote, Star, ArrowRight } from 'lucide-react';
 import { Particles } from './motion';
 
@@ -67,7 +67,7 @@ export function HeroSlider({ slides, aside, interval = 6500 }) {
     <section className="relative isolate overflow-hidden bg-brand-950 text-white" aria-roledescription="carousel" aria-label="Highlights" tabIndex={0} {...bind}>
       {/* Background photos */}
       {slides.map((s, i) => (
-        <div key={s.image} className={`absolute inset-0 -z-10 transition-opacity duration-[1200ms] ease-in-out ${i === index ? 'opacity-100' : 'opacity-0'}`} aria-hidden={i !== index}>
+        <div key={i} className={`absolute inset-0 -z-10 transition-opacity duration-[1200ms] ease-in-out ${i === index ? 'opacity-100' : 'opacity-0'}`} aria-hidden={i !== index}>
           <img src={s.image} alt="" className={`h-full w-full object-cover ${i === index ? 'animate-kenburns' : ''}`} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
         </div>
       ))}
@@ -87,14 +87,14 @@ export function HeroSlider({ slides, aside, interval = 6500 }) {
               </span>
               <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] text-white sm:text-5xl lg:text-6xl"><HeroTitle text={s.title} /></h1>
               <p className="mt-5 max-w-xl text-base text-brand-100 md:text-lg">{s.text}</p>
-              {s.points && (
+              {s.points?.length > 0 && (
                 <ul className="mt-6 grid max-w-lg grid-cols-2 gap-2.5 text-sm text-brand-100">
                   {s.points.map((p) => <li key={p} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-accent-400" />{p}</li>)}
                 </ul>
               )}
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link to={s.cta.to} className="btn-accent group px-6 py-3 text-base">{s.cta.label} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
-                {s.cta2 && <Link to={s.cta2.to} className="btn border border-white/30 px-6 py-3 text-base text-white backdrop-blur hover:bg-white/10">{s.cta2.label}</Link>}
+                <SmartLink to={s.cta.to} className="btn-accent group px-6 py-3 text-base">{s.cta.label} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></SmartLink>
+                {s.cta2 && <SmartLink to={s.cta2.to} className="btn border border-white/30 px-6 py-3 text-base text-white backdrop-blur hover:bg-white/10">{s.cta2.label}</SmartLink>}
               </div>
             </div>
           ))}
@@ -133,11 +133,11 @@ export function TestimonialSlider({ items, interval = 7000 }) {
       <div className="overflow-hidden rounded-3xl">
         <div className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ transform: `translateX(-${index * 100}%)` }}>
           {items.map((t, i) => (
-            <figure key={t.name} className="w-full shrink-0 px-1" aria-hidden={i !== index}>
+            <figure key={i} className="w-full shrink-0 px-1" aria-hidden={i !== index}>
               <div className="card grid items-center gap-8 p-8 md:grid-cols-[220px_1fr] md:p-10">
                 <div className="relative mx-auto">
                   <div className="absolute -inset-2 rounded-full bg-gradient-to-br from-brand-500 to-accent-500 opacity-80 blur-sm" />
-                  <img src={t.photo} alt={t.name} className="relative h-40 w-40 rounded-full border-4 border-white object-cover md:h-48 md:w-48" loading="lazy" />
+                  <img src={t.photo || '/images/office.jpg'} alt={t.name} className="relative h-40 w-40 rounded-full border-4 border-white object-cover md:h-48 md:w-48" loading="lazy" />
                   <div className="absolute -bottom-2 -right-2 rounded-full bg-brand-600 p-3 text-white shadow-lg"><Quote className="h-5 w-5" /></div>
                 </div>
                 <div className="text-center md:text-left">
@@ -154,7 +154,7 @@ export function TestimonialSlider({ items, interval = 7000 }) {
         <Arrow dir="prev" onClick={prev} className="border-slate-200 bg-white text-slate-700 hover:border-brand-600 hover:bg-brand-600 hover:text-white" />
         <div className="flex gap-2">
           {items.map((t, i) => (
-            <button key={t.name} type="button" onClick={() => go(i)} aria-label={`Show testimonial ${i + 1}`} aria-current={i === index}
+            <button key={i} type="button" onClick={() => go(i)} aria-label={`Show testimonial ${i + 1}`} aria-current={i === index}
               className={`h-2.5 rounded-full transition-all duration-500 ${i === index ? 'w-8 bg-brand-600' : 'w-2.5 bg-slate-300 hover:bg-slate-400'}`} />
           ))}
         </div>

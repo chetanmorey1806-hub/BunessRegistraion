@@ -12,7 +12,7 @@ export function setTheme(theme) {
   root.classList.toggle('dark', theme === 'dark');
   root.style.colorScheme = theme;
   try { localStorage.setItem(KEY, theme); } catch { /* private mode */ }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#060d1f' : '#0a1a3a');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0c0a1d' : '#1a1446');
   window.dispatchEvent(new Event(EVT));
   setTimeout(() => root.classList.remove('theme-anim'), 450);
 }

@@ -1,46 +1,81 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Inbox, UsersRound, UserPlus, ClipboardList, Wallet, LifeBuoy, Hourglass, CheckCircle2 } from 'lucide-react';
 import { useFetch } from '../../lib/useFetch';
-import { PageHeader, PageLoader, StatCard, StatusBadge } from '../../components/ui';
+import { useAuth } from '../../context/AuthContext';
+import { Particles } from '../../components/motion';
+import { PageLoader, StatCard, StatusBadge } from '../../components/ui';
 import { inr, fmtDate } from '../../lib/utils';
 
+const SERIES = [
+  { key: 'enquiries', label: 'Enquiries', color: 'bg-brand-500' },
+  { key: 'leads', label: 'Referral leads', color: 'bg-emerald-500' },
+  { key: 'requests', label: 'WL orders', color: 'bg-accent-500' },
+];
+
 function TrendChart({ months }) {
-  const series = [
-    { key: 'enquiries', label: 'Enquiries', color: 'bg-brand-500' },
-    { key: 'leads', label: 'Referral leads', color: 'bg-emerald-500' },
-    { key: 'requests', label: 'WL orders', color: 'bg-accent-500' },
-  ];
-  const max = Math.max(1, ...months.flatMap((m) => series.map((s) => Number(m[s.key]))));
+  const [on, setOn] = useState(-1);
+  const max = Math.max(1, ...months.flatMap((m) => SERIES.map((s) => Number(m[s.key]))));
   return (
     <div>
       <div className="mb-4 flex flex-wrap gap-4 text-xs">
-        {series.map((s) => <span key={s.key} className="flex items-center gap-1.5 text-slate-600"><span className={`h-2.5 w-2.5 rounded-sm ${s.color}`} />{s.label}</span>)}
+        {SERIES.map((s) => <span key={s.key} className="flex items-center gap-1.5 text-slate-600"><span className={`h-2.5 w-2.5 rounded-sm ${s.color}`} />{s.label}</span>)}
       </div>
-      <div className="flex h-56 items-end gap-3 border-b border-slate-200 sm:gap-6">
-        {months.map((m) => (
-          <div key={m.month} className="flex h-full flex-1 flex-col justify-end">
-            <div className="flex h-full items-end justify-center gap-1">
-              {series.map((s) => (
-                <div key={s.key} title={`${s.label}: ${m[s.key]}`} className={`w-full max-w-4 rounded-t ${s.color}`} style={{ height: `${(Number(m[s.key]) / max) * 100}%`, minHeight: Number(m[s.key]) ? 4 : 0 }} />
-              ))}
-            </div>
-          </div>
+      <div className="flex gap-1 sm:gap-3" onMouseLeave={() => setOn(-1)}>
+        {months.map((m, i) => (
+          <button key={m.month} type="button" onMouseEnter={() => setOn(i)} onFocus={() => setOn(i)} onClick={() => setOn(i)} onBlur={() => setOn(-1)}
+            aria-label={`${m.month}: ${SERIES.map((s) => `${s.label} ${m[s.key]}`).join(', ')}`}
+            className={`relative min-w-0 flex-1 rounded-xl px-1 pt-2 transition ${on === i ? 'bg-slate-100' : ''}`}>
+            {on === i && (
+              <span className={`chart-tip ${i === 0 ? 'left-0' : i === months.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}>
+                {SERIES.map((s) => <span key={s.key} className="flex items-center gap-2"><span className={`h-2 w-2 rounded-sm ${s.color}`} /><span className="flex-1 text-left">{s.label}</span><b>{m[s.key]}</b></span>)}
+              </span>
+            )}
+            <span className="flex h-52 items-end justify-center gap-[2px] border-b border-slate-200 sm:gap-1">
+              {SERIES.map((s, k) => <span key={s.key} className={`grow-y w-full max-w-4 rounded-t ${s.color}`} style={{ height: `${(Number(m[s.key]) / max) * 100}%`, minHeight: Number(m[s.key]) ? 4 : 0, '--i': i * 2 + k }} />)}
+            </span>
+            <span className="block truncate py-2 text-center text-[11px] text-slate-500">{m.month.split(" ")[0]}<span className="hidden sm:inline"> {m.month.split(" ")[1]}</span></span>
+          </button>
         ))}
       </div>
-      <div className="mt-2 flex gap-3 sm:gap-6">{months.map((m) => <span key={m.month} className="flex-1 text-center text-[11px] text-slate-500">{m.month}</span>)}</div>
+    </div>
+  );
+}
+
+/** Greeting with the things that need attention today. */
+function Welcome({ name, c }) {
+  const hour = new Date().getHours();
+  const todo = [
+    [c.new_enquiries, 'new enquiries', '/admin/enquiries'],
+    [c.pending_applications, 'partner applications', '/admin/partners'],
+    [c.open_wl_requests, 'open orders', '/admin/requests'],
+    [c.open_partner_enquiries, 'partner questions', '/admin/partner-enquiries'],
+  ].filter(([n]) => n > 0);
+  return (
+    <div className="welcome mb-6 rounded-3xl bg-navy p-5 text-white sm:p-8">
+      <Particles />
+      <p className="text-sm text-brand-200">{hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'},</p>
+      <h1 className="mt-1 text-2xl font-extrabold text-white sm:text-3xl">{name} <span className="wave">👋</span></h1>
+      <p className="mt-2 text-sm text-brand-100 sm:text-base">{todo.length ? 'These need your attention:' : 'All caught up. Nothing is waiting for you.'}</p>
+      {todo.length > 0 && (
+        <div className="stagger mt-4 flex flex-wrap gap-2">
+          {todo.map(([n, label, to]) => <Link key={to} to={to} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1.5 pl-1.5 pr-4 text-sm font-medium text-white backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/20"><span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-accent-500 px-1.5 text-xs font-bold text-slate-900">{n}</span>{label}</Link>)}
+        </div>
+      )}
     </div>
   );
 }
 
 export default function Dashboard() {
+  const { user } = useAuth();
   const { data, loading } = useFetch('/admin/dashboard');
   if (loading || !data) return <PageLoader />;
   const c = data.counts;
 
   return (
     <>
-      <PageHeader title="Dashboard overview" subtitle="A snapshot of enquiries, partners, leads and orders." />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Welcome name={user?.name || 'Admin'} c={c} />
+      <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Link to="/admin/enquiries"><StatCard icon={Inbox} label="Website enquiries" value={c.enquiries} hint={`${c.new_enquiries} new`} /></Link>
         <Link to="/admin/partners"><StatCard icon={UsersRound} label="Active partners" value={c.active_partners} hint={`${c.pending_applications} applications pending`} tone="violet" /></Link>
         <Link to="/admin/leads"><StatCard icon={UserPlus} label="Referral leads" value={c.leads} hint={`${c.converted_leads} converted`} tone="green" /></Link>
@@ -51,7 +86,7 @@ export default function Dashboard() {
         <StatCard icon={CheckCircle2} label="Lead conversion" value={c.leads ? `${Math.round((c.converted_leads / c.leads) * 100)}%` : '—'} tone="brand" />
       </div>
 
-      <div className="card mt-6 p-6">
+      <div className="card mt-6 p-4 sm:p-6">
         <h2 className="mb-4 font-bold">Last 6 months</h2>
         <TrendChart months={data.months} />
       </div>
@@ -59,7 +94,7 @@ export default function Dashboard() {
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <div className="card p-6">
           <div className="mb-4 flex items-center justify-between"><h2 className="font-bold">Latest enquiries</h2><Link to="/admin/enquiries" className="text-sm font-semibold text-brand-600">View all</Link></div>
-          <ul className="divide-y divide-slate-100">
+          <ul className="stagger divide-y divide-slate-100">
             {data.recentEnquiries.map((e) => (
               <li key={e.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <div><p className="font-medium text-slate-900">{e.name}</p><p className="text-xs text-slate-500">{e.service || 'General'} · {e.phone}</p></div>
@@ -71,7 +106,7 @@ export default function Dashboard() {
         </div>
         <div className="card p-6">
           <div className="mb-4 flex items-center justify-between"><h2 className="font-bold">Latest partner applications</h2><Link to="/admin/partners" className="text-sm font-semibold text-brand-600">View all</Link></div>
-          <ul className="divide-y divide-slate-100">
+          <ul className="stagger divide-y divide-slate-100">
             {data.recentApplications.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <div><p className="font-medium text-slate-900">{p.name}</p><p className="text-xs text-slate-500">{p.city}</p></div>
