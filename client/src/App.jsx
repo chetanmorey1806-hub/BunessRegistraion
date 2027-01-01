@@ -64,6 +64,8 @@ const AdminPartnerEnquiries = lazy(() => import('./pages/admin/PartnerEnquiries'
 const AdminServices = lazy(() => import('./pages/admin/Services'));
 const AdminContent = lazy(() => import('./pages/admin/Content'));
 const AdminImages = lazy(() => import('./pages/admin/Images'));
+const AdminFollowUps = lazy(() => import('./pages/admin/FollowUps'));
+const AdminActivity = lazy(() => import('./pages/admin/Activity'));
 const AdminReports = lazy(() => import('./pages/admin/Reports'));
 const AdminSettings = lazy(() => import('./pages/admin/Settings'));
 const AdminWhatsAppWallet = lazy(() => import('./pages/admin/WhatsAppWallet'));
@@ -180,6 +182,8 @@ export default function App() {
             <Route path="services" element={<AdminServices />} />
             <Route path="content" element={<AdminContent />} />
             <Route path="images" element={<AdminImages />} />
+            <Route path="followups" element={<AdminFollowUps />} />
+            <Route path="activity" element={<AdminActivity />} />
             <Route path="reports" element={<AdminReports />} />
             <Route path="settings" element={<AdminSettings />} />
             <Route path="whatsapp" element={<AdminWhatsAppWallet />} />

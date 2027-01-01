@@ -1,9 +1,12 @@
-import { LayoutDashboard, UsersRound, UserPlus, ClipboardList, Inbox, LifeBuoy, Layers, FileEdit, BarChart3, Settings, Wallet, MessageSquareText, Newspaper, Contact, Images } from 'lucide-react';
+import { LayoutDashboard, UsersRound, UserPlus, ClipboardList, Inbox, LifeBuoy, Layers, FileEdit, BarChart3, Settings, Wallet, MessageSquareText, Newspaper, Contact, Images, CalendarClock, History } from 'lucide-react';
 import DashboardLayout from '../../components/DashboardLayout';
 import WalletPill from '../../components/WalletPill';
+import { FollowUpBell } from '../../components/FollowUps';
 
 const NAV = [
   { to: '/admin', label: 'Overview', short: 'Home', icon: LayoutDashboard, end: true },
+  { to: '/admin/followups', label: 'Follow-ups', icon: CalendarClock },
+  { to: '/admin/activity', label: 'Activity', icon: History },
   { to: '/admin/partners', label: 'Partner Applications', short: 'Partners', icon: UsersRound },
   { to: '/admin/leads', label: 'Referral Leads', short: 'Leads', icon: UserPlus },
   { to: '/admin/requests', label: 'White-Label Orders', short: 'Orders', icon: ClipboardList },
@@ -21,5 +24,5 @@ const NAV = [
 ];
 
 export default function AdminLayout() {
-  return <DashboardLayout nav={NAV} title="Admin Dashboard" loginPath="/admin/login" headerExtra={<WalletPill />} />;
+  return <DashboardLayout nav={NAV} title="Admin Dashboard" loginPath="/admin/login" headerExtra={<><FollowUpBell /><WalletPill /></>} />;
 }

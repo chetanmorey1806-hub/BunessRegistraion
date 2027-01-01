@@ -8,6 +8,7 @@ import Filters from '../../components/Filters';
 import WhatsAppSend from '../../components/WhatsAppSend';
 import { fmtDate, fmtDateTime, downloadCSV } from '../../lib/utils';
 import { UsersRound, UserPlus, ClipboardList } from 'lucide-react';
+import { HistoryButton } from '../../components/FollowUps';
 
 export default function Customers() {
   const [search, setSearch] = useState('');
@@ -48,7 +49,7 @@ export default function Customers() {
               <td className="whitespace-nowrap">{fmtDate(c.created_at)}</td>
               <td className="whitespace-nowrap">{c.last_login_at ? fmtDateTime(c.last_login_at) : '—'}</td>
               <td><button onClick={() => toggle(c)} className={`badge cursor-pointer ${c.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`} title="Click to change">{c.is_active ? 'Active' : 'Disabled'}</button></td>
-              <td className="text-right">{c.phone && <WhatsAppSend to={c.phone} name={c.name} partyType="customer" partyId={c.id} purpose="general" />}</td>
+              <td className="whitespace-nowrap text-right"><HistoryButton type="customer" id={c.id} label={c.name} />{c.phone && <WhatsAppSend to={c.phone} name={c.name} partyType="customer" partyId={c.id} purpose="general" />}</td>
             </tr>
           ))}</tbody>
         </table></div>

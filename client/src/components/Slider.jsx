@@ -60,7 +60,7 @@ function HeroTitle({ text = '' }) {
  * animated captions, arrows, dots and an autoplay progress bar.
  * `aside` is rendered on the right and stays fixed while slides change.
  */
-export function HeroSlider({ slides, aside, proof, interval = 2000 }) {
+export function HeroSlider({ slides, aside, proof, interval = 5000 }) {
   // Keeps running all the time (no pause on hover or touch).
   const { index, go, next, prev, paused, bind } = useSlider(slides.length, interval, { pauseOnHover: false });
 

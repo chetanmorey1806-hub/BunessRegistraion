@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Inbox, UsersRound, UserPlus, ClipboardList, Wallet, LifeBuoy, Hourglass, CheckCircle2 } from 'lucide-react';
+import { Inbox, UsersRound, UserPlus, ClipboardList, Wallet, LifeBuoy, Hourglass, CheckCircle2, CalendarClock, History } from 'lucide-react';
+import { FollowUpItem, ActivityList, useFollowUpSummary } from '../../components/FollowUps';
 import { useFetch } from '../../lib/useFetch';
 import { useAuth } from '../../context/AuthContext';
 import { Particles } from '../../components/motion';
@@ -46,6 +47,7 @@ function TrendChart({ months }) {
 function Welcome({ name, c }) {
   const hour = new Date().getHours();
   const todo = [
+    [c.followups_due, 'follow-ups due', '/admin/followups'],
     [c.new_enquiries, 'new enquiries', '/admin/enquiries'],
     [c.pending_applications, 'partner applications', '/admin/partners'],
     [c.open_wl_requests, 'open orders', '/admin/requests'],
@@ -62,6 +64,39 @@ function Welcome({ name, c }) {
           {todo.map(([n, label, to]) => <Link key={to} to={to} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1.5 pl-1.5 pr-4 text-sm font-medium text-white backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/20"><span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-accent-500 px-1.5 text-xs font-bold text-slate-900">{n}</span>{label}</Link>)}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Follow-ups that are due and the latest updates, at the top of the overview. */
+function FollowUpsAndActivity() {
+  const [data, reload] = useFollowUpSummary();
+  if (!data) return null;
+  const { counts: c } = data;
+  const list = data.due.length ? data.due : data.next;
+  const changed = () => { reload(); window.dispatchEvent(new Event('rn-followups-changed')); };
+  return (
+    <div className="mt-6 grid gap-6 xl:grid-cols-2">
+      <div className="card p-6">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 font-bold"><CalendarClock className="h-5 w-5 text-brand-600" /> {data.due.length ? 'Follow-ups due' : 'Next follow-ups'}</h2>
+          <Link to="/admin/followups" className="text-sm font-semibold text-brand-600">View all</Link>
+        </div>
+        <div className="mb-4 flex flex-wrap gap-2 text-xs font-semibold">
+          <span className="rounded-full bg-red-50 px-3 py-1 text-red-700">{c.overdue} overdue</span>
+          <span className="rounded-full bg-amber-50 px-3 py-1 text-amber-700">{c.today} today</span>
+          <span className="rounded-full bg-brand-50 px-3 py-1 text-brand-700">{c.upcoming} upcoming</span>
+          <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">{c.done_week} done this week</span>
+        </div>
+        <div className="space-y-2.5">
+          {list.map((f) => <FollowUpItem key={f.id} f={f} onChanged={changed} />)}
+          {!list.length && <p className="py-6 text-center text-sm text-slate-400">No follow-ups planned. Use the 📅 button on any enquiry, customer or partner to set a reminder.</p>}
+        </div>
+      </div>
+      <div className="card p-6">
+        <div className="mb-4 flex items-center justify-between"><h2 className="flex items-center gap-2 font-bold"><History className="h-5 w-5 text-brand-600" /> Latest updates</h2><Link to="/admin/activity" className="text-sm font-semibold text-brand-600">View all</Link></div>
+        <ActivityList items={data.activity.slice(0, 8)} />
+      </div>
     </div>
   );
 }
@@ -85,6 +120,8 @@ export default function Dashboard() {
         <Link to="/admin/partner-enquiries"><StatCard icon={LifeBuoy} label="Open partner enquiries" value={c.open_partner_enquiries} tone="cyan" /></Link>
         <StatCard icon={CheckCircle2} label="Lead conversion" value={c.leads ? `${Math.round((c.converted_leads / c.leads) * 100)}%` : '—'} tone="brand" />
       </div>
+
+      <FollowUpsAndActivity />
 
       <div className="card mt-6 p-4 sm:p-6">
         <h2 className="mb-4 font-bold">Last 6 months</h2>

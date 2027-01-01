@@ -6,6 +6,7 @@ import { PageHeader, PageLoader, Empty, StatusBadge, Spinner } from '../../compo
 import Filters from '../../components/Filters';
 import WhatsAppSend from '../../components/WhatsAppSend';
 import { fmtDateTime } from '../../lib/utils';
+import { HistoryButton } from '../../components/FollowUps';
 
 function EnquiryCard({ e, onSaved }) {
   const [reply, setReply] = useState('');
@@ -22,6 +23,7 @@ function EnquiryCard({ e, onSaved }) {
           <p className="text-xs text-slate-500">{e.partner_name} · {e.partner_email} · {fmtDateTime(e.created_at)}</p>
         </div>
         <div className="flex items-center gap-2"><StatusBadge status={e.partner_type} /><StatusBadge status={e.status} />
+          <HistoryButton type="partner_enquiry" id={e.id} label={e.subject} className="btn-outline btn-sm" />
           <WhatsAppSend className="btn-outline btn-sm text-green-700" label="WhatsApp" to={e.partner_phone} name={e.partner_name} partyType="partner_enquiry" partyId={e.id}
             refNo={`Ticket #${e.id}`} purpose="support_reply" vars={{ subject: e.subject, reply: e.reply || reply || 'Please check the partner portal for details.' }} /></div>
       </div>

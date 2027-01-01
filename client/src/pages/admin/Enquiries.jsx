@@ -8,6 +8,7 @@ import { PageHeader, PageLoader, Empty, Modal, Field, Spinner } from '../../comp
 import { DocumentList, UploadBox } from '../../components/Documents';
 import Filters from '../../components/Filters';
 import { ENQUIRY_STATUSES, fmtDateTime, fmtDate, humanize, statusClass, downloadCSV, inr } from '../../lib/utils';
+import { HistoryButton } from '../../components/FollowUps';
 
 function NotesModal({ enquiry, onClose, onSaved }) {
   const [notes, setNotes] = useState(enquiry.admin_notes || '');
@@ -118,6 +119,7 @@ export default function Enquiries() {
               <td className="whitespace-nowrap text-xs">{fmtDateTime(e.created_at)}</td>
               <td className="whitespace-nowrap text-right">
                 <a href={`tel:${e.phone}`} className="btn-ghost btn-sm" title="Call"><Phone className="h-4 w-4" /></a>
+                <HistoryButton type="enquiry" id={e.id} label={`${e.name}${e.service ? ` · ${e.service}` : ''}`} />
                 <WhatsAppSend to={e.phone} name={e.name} partyType="enquiry" partyId={e.id} purpose="enquiry_followup" refNo={`Enquiry #${e.id}`} vars={{ service: e.service || 'our services' }} />
                 <button onClick={() => remove(e)} className="btn-ghost btn-sm text-red-600" title="Delete"><Trash2 className="h-4 w-4" /></button>
               </td>

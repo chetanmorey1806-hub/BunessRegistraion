@@ -9,6 +9,7 @@ import { DocumentList, UploadBox } from '../../components/Documents';
 import OrderTimeline from '../../components/OrderTimeline';
 import WhatsAppSend from '../../components/WhatsAppSend';
 import { WL_STATUSES, fmtDateTime, humanize } from '../../lib/utils';
+import { RecordHistory } from '../../components/FollowUps';
 
 export default function RequestDetail() {
   const { id } = useParams();
@@ -64,6 +65,7 @@ export default function RequestDetail() {
           <DocumentList docs={r.documents} downloadBase="/admin/documents" />
         </div>
       </div>
+      <div className="card mt-6 p-6"><RecordHistory type="request" id={r.id} label={`${r.order_no} · ${r.service}`} /></div>
     </>
   );
 }

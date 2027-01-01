@@ -1023,7 +1023,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .hero-thumb:hover { opacity: 1; outline-color: rgb(255 255 255 / .5); }
 .hero-thumb.is-on { opacity: 1; outline-color: var(--color-accent-400); box-shadow: 0 10px 24px -8px rgb(250 106 67 / .6); scale: 1.08; }
 @media (prefers-reduced-motion: reduce) { .hero-beam, .hero-tint { animation: none; } .hero-beam::before { display: none; } }
-/* Hero slides change every 2 s, so their text fades in quickly */
+/* Hero slides change every 5 s; their text fades in quickly */
 .hero-slides .stagger > * { animation-duration: .45s; }
 .hero-slides .stagger > *:nth-child(n) { animation-delay: 0s; }
 .hero-slides .stagger > *:nth-child(2) { animation-delay: .06s; }

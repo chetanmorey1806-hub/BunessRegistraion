@@ -7,6 +7,7 @@ import { PageHeader, PageLoader, Empty, StatusBadge, Modal, Field, Spinner } fro
 import Filters from '../../components/Filters';
 import WhatsAppSend from '../../components/WhatsAppSend';
 import { PARTNER_STATUSES, fmtDate, fmtDateTime, inr, downloadCSV } from '../../lib/utils';
+import { HistoryButton } from '../../components/FollowUps';
 
 function PartnerDrawer({ id, onClose, onSaved }) {
   const { data: p, loading } = useFetch(`/admin/partners/${id}`);
@@ -103,6 +104,7 @@ export default function Partners() {
                 <WhatsAppSend to={p.phone} name={p.name} partyType="partner" partyId={p.id} refNo={`Partner #${p.id}`}
                   purpose={p.status === 'approved' ? 'partner_approved' : 'partner_update'}
                   vars={{ partner_type: p.program === 'coworking' ? 'Co-Working Space' : p.type === 'referral' ? 'Referral' : 'White-Label', status: String(p.status).replace(/_/g, ' ') }} />
+                <HistoryButton type="partner" id={p.id} label={p.name} />
                 <button onClick={() => setViewId(p.id)} className="btn-ghost btn-sm" title="View"><Eye className="h-4 w-4" /></button>
               </td>
             </tr>

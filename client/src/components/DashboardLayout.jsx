@@ -141,8 +141,9 @@ export default function DashboardLayout({ nav, title, loginPath, headerExtra }) 
           <div className="flex items-center gap-2 sm:gap-3">
             <ThemeToggle variant="portal" />
             {headerExtra}
-            <div className="min-w-0 text-right">
-              <p className={`truncate text-sm font-semibold text-slate-900 sm:max-w-none ${headerExtra ? 'max-w-[26vw]' : 'max-w-[45vw]'}`}>{user?.name}</p>
+            {/* With extra header buttons there is no room for the name on phones: the avatar shows the initial. */}
+            <div className={`min-w-0 text-right ${headerExtra ? 'hidden sm:block' : ''}`}>
+              <p className="max-w-[45vw] truncate text-sm font-semibold text-slate-900 sm:max-w-none">{user?.name}</p>
               <p className="text-xs text-slate-500">{user?.role === 'partner' ? (user.program === 'coworking' ? 'Co-Working Partner' : user.type === 'referral' ? 'Referral Partner' : 'White-Label Partner') : user?.role === 'customer' ? 'Customer' : 'Administrator'}</p>
             </div>
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-violet-600 text-sm font-bold text-white shadow-lg shadow-brand-600/30">

@@ -7,6 +7,7 @@ import { PageHeader, PageLoader, Empty, StatusBadge, Modal, Field, Spinner } fro
 import Filters from '../../components/Filters';
 import WhatsAppSend from '../../components/WhatsAppSend';
 import { LEAD_STATUSES, COMMISSION_STATUSES, fmtDate, inr, humanize, downloadCSV } from '../../lib/utils';
+import { HistoryButton } from '../../components/FollowUps';
 
 function LeadEditor({ lead, onClose, onSaved }) {
   const [form, setForm] = useState({
@@ -101,6 +102,7 @@ export default function Leads() {
                 <WhatsAppSend to={l.partner_phone} name={l.partner_name} partyType="lead" partyId={l.id} refNo={`Lead #${l.id}`}
                   purpose={l.commission_status === 'paid' ? 'commission_paid' : 'lead_update'}
                   vars={{ customer: l.client_name, service: l.service, status: humanize(l.status), amount: Number(l.commission_amount) ? inr(l.commission_amount) : 'will be shared on conversion', ref_no: l.payment_ref }} />
+                <HistoryButton type="lead" id={l.id} label={`${l.client_name} · ${l.service}`} />
                 <button onClick={() => setEditing(l)} className="btn-ghost btn-sm" title="Manage"><Pencil className="h-4 w-4" /></button>
                 <button onClick={() => remove(l)} className="btn-ghost btn-sm text-red-600" title="Delete"><Trash2 className="h-4 w-4" /></button>
               </td>
