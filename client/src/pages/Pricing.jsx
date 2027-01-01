@@ -4,15 +4,30 @@ import { Check, Sparkles, ArrowRight, ShieldCheck, Headphones, BadgePercent } fr
 import { Seo } from '../components/ui';
 import PageHero, { SectionHeading } from '../components/PageHero';
 import { reveal, SwipeHint } from '../components/motion';
-import { PACKAGE_GROUPS } from '../lib/packages';
+import { useSite } from '../context/SiteContext';
+import { getList, lines } from '../lib/siteLists';
 import { inr } from '../lib/utils';
 
+const money = (v) => (v !== '' && v != null && !Number.isNaN(Number(v)) ? inr(Number(v)) : String(v || ''));
 const requestLink = (group, plan) =>
-  `/account/new?${new URLSearchParams({ service: group.service, note: `I would like the ${plan.name} package (${inr(plan.price)}${plan.period ? ` ${plan.period}` : ''}).` })}`;
+  `/account/new?${new URLSearchParams({ service: group.service || '', note: `I would like the ${plan.name} package (${money(plan.price)}${plan.period ? ` ${plan.period}` : ''}).` })}`;
+
+/** Package types with their plans, as edited in Admin → Website Content → Pricing. */
+function usePackages() {
+  const { content } = useSite();
+  const plans = getList(content, 'pricing_plans');
+  return getList(content, 'pricing_groups').filter((g) => g.title).map((g, i) => ({
+    id: `g${i}`, label: g.title, service: g.service, note: g.text,
+    plans: plans.filter((p) => p.group === g.title && p.title).map((p) => ({
+      name: p.title, tagline: p.text, price: p.price, period: p.period, features: lines(p.points), popular: p.popular === true || p.popular === 'yes',
+    })),
+  })).filter((g) => g.plans.length);
+}
 
 export default function Pricing() {
-  const [tab, setTab] = useState(PACKAGE_GROUPS[0].id);
-  const group = PACKAGE_GROUPS.find((g) => g.id === tab);
+  const groups = usePackages();
+  const [tab, setTab] = useState('g0');
+  const group = groups.find((g) => g.id === tab) || groups[0];
   return (
     <>
       <Seo title="Pricing & Packages" description="Simple, transparent packages for company registration, GST and income tax return filing. No hidden charges." path="/pricing" />
@@ -22,20 +37,21 @@ export default function Pricing() {
         <div className="container-x">
           <div className="mb-10 flex justify-center">
             <div role="tablist" aria-label="Package type" className="tab-row !mb-0 justify-center">
-              {PACKAGE_GROUPS.map((g) => (
+              {groups.map((g) => (
                 <button key={g.id} role="tab" aria-selected={tab === g.id} onClick={() => setTab(g.id)} className={`tab-chip ${tab === g.id ? 'is-on' : ''}`}>{g.label}</button>
               ))}
             </div>
           </div>
 
-          <div key={tab} className="snap-row items-stretch md:grid-cols-3">
+          {group && <>
+          <div key={group.id} className={`snap-row items-stretch ${group.plans.length === 2 ? 'md:grid-cols-2' : group.plans.length >= 4 ? 'md:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-3'}`}>
             {group.plans.map((p, i) => (
               <div key={p.name} className={`svc-in relative flex flex-col rounded-3xl p-7 ${p.popular ? 'bg-gradient-to-br from-brand-700 via-brand-600 to-violet-600 text-white shadow-2xl shadow-brand-900/30 md:-my-3 md:py-10' : 'card'}`} style={{ animationDelay: `${i * 110}ms` }}>
                 {p.popular && <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-gradient-to-r from-accent-500 to-pink-500 px-3 py-1 text-xs font-bold text-white shadow-lg"><Sparkles className="h-3.5 w-3.5" /> Most popular</span>}
                 <p className={`text-sm font-semibold uppercase tracking-widest ${p.popular ? 'text-brand-100' : 'text-brand-600'}`}>{p.name}</p>
                 <p className={`mt-1 text-sm ${p.popular ? 'text-brand-100' : 'text-slate-500'}`}>{p.tagline}</p>
                 <p className="notranslate mt-5 flex items-end gap-1" translate="no">
-                  <span className={`text-4xl font-extrabold tracking-tight ${p.popular ? 'text-white' : 'text-slate-900'}`}>{inr(p.price)}</span>
+                  <span className={`text-4xl font-extrabold tracking-tight ${p.popular ? 'text-white' : 'text-slate-900'}`}>{money(p.price)}</span>
                   {p.period && <span className={`mb-1 text-sm ${p.popular ? 'text-brand-100' : 'text-slate-500'}`}>{p.period}</span>}
                 </p>
                 <p className={`text-xs ${p.popular ? 'text-brand-200' : 'text-slate-400'}`}>+ GST at 18%</p>
@@ -49,7 +65,8 @@ export default function Pricing() {
             ))}
           </div>
           <SwipeHint />
-          <p className="mt-6 text-center text-xs text-slate-500">{group.note}</p>
+          {group.note && <p className="mt-6 text-center text-xs text-slate-500">{group.note}</p>}
+          </>}
         </div>
       </section>
 

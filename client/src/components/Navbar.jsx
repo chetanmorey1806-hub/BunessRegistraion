@@ -10,11 +10,12 @@ import { useSite, whatsappLink } from '../context/SiteContext';
 import Logo from './Logo';
 import { ThemeToggle, LanguageSwitcher } from './HeaderControls';
 import { T } from '../lib/i18n';
+import ServicesMenu from './ServicesMenu';
 
 const links = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About Us' },
-  { to: '/services', label: 'Services' },
+  { to: '/services', label: 'Services', mega: true },
   {
     label: 'Partnerships',
     children: [
@@ -125,6 +126,8 @@ export default function Navbar() {
   const { content } = useSite();
   const { user } = useAuth();
   const location = useLocation();
+  // Dropdown closed by a click on one of its links; opens again after the mouse leaves it.
+  const [shutMenu, setShutMenu] = useState(null);
 
   useEffect(() => { setOpen(false); }, [location.pathname]);
   useEffect(() => {
@@ -153,17 +156,17 @@ export default function Navbar() {
           </div>
         </div>
       </div>
-      <nav className="site-nav container-x flex items-center justify-between gap-2" aria-label="Main">
+      <nav className="site-nav container-x relative flex items-center justify-between gap-2" aria-label="Main">
         <Link to="/" aria-label="RegisterNow home" className="header-logo notranslate shrink-0" translate="no"><Logo className="h-8 min-[380px]:h-9 sm:h-10 md:h-12 lg:h-10 xl:h-12" /></Link>
 
         <ul className="hidden items-center gap-0.5 lg:flex xl:gap-1">
           {links.map((l) =>
-            l.children ? (
-              <li key={l.label} className="group relative">
+            l.mega ? <ServicesMenu key={l.to} active={location.pathname.startsWith('/services')} /> : l.children ? (
+              <li key={l.label} className="group relative" onMouseLeave={() => setShutMenu(null)}>
                 <button className={`flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium hover:text-brand-700 xl:px-3 ${l.base && location.pathname.startsWith(l.base) ? 'text-brand-700' : 'text-slate-600'}`}>
                   <T>{l.label}</T> <ChevronDown className="h-4 w-4 transition group-hover:rotate-180" />
                 </button>
-                <div className="invisible absolute left-1/2 top-full w-72 -translate-x-1/2 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                <div onClick={(e) => { if (e.target.closest('a')) { setShutMenu(l.label); document.activeElement?.blur?.(); } }} className={`invisible absolute left-1/2 top-full w-72 -translate-x-1/2 pt-2 opacity-0 transition ${shutMenu === l.label ? '' : 'group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100'}`}>
                   <div className="card p-2 shadow-xl">
                     {l.children.map((c) => (
                       <Link key={c.to} to={c.to} className="block rounded-xl px-4 py-3 hover:bg-brand-50">

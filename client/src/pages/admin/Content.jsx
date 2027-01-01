@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ExternalLink, House, Megaphone, MessageSquareQuote, Phone, Save, UsersRound } from 'lucide-react';
+import { BadgeIndianRupee, CircleHelp, ExternalLink, House, Megaphone, MessageSquareQuote, Phone, Save, UsersRound } from 'lucide-react';
 import { api, errMsg } from '../../lib/api';
 import { useSite } from '../../context/SiteContext';
 import { getList } from '../../lib/siteLists';
@@ -31,6 +31,16 @@ const TABS = [
     { title: 'About us', fields: [['about_text', 'About us text', 'textarea']] },
     { title: 'Team', hint: 'The first names and photos here are samples. Replace them with your real team.', list: 'team', itemName: 'team member', item: [['photo', 'Photo', 'image'], ['name', 'Name'], ['role', 'Role']] },
   ] },
+  { id: 'pricing', label: 'Pricing', icon: BadgeIndianRupee, view: '/pricing', groups: [
+    { title: 'Package types', hint: 'Each type is a tab on the Pricing page. "Service" is pre-selected when a customer chooses a package. The note is shown under the packages.', list: 'pricing_groups', itemName: 'package type', max: 8,
+      item: (_form, services) => [['title', 'Name (e.g. GST)'], ['service', 'Service', 'select', services.map((s) => s.title)], ['text', 'Note under the packages', 'textarea']] },
+    { title: 'Packages', hint: 'Prices are in ₹ without GST. Features: one per line.', list: 'pricing_plans', itemName: 'package', max: 40,
+      item: (form) => [['group', 'Package type', 'select', getList(form, 'pricing_groups').map((g) => g.title).filter(Boolean)], ['title', 'Package name (e.g. Basic)'], ['text', 'Short line'], ['price', 'Price (₹)', 'number'], ['period', 'Period (e.g. / year) — optional'], ['points', 'Features (one per line)', 'textarea'], ['popular', 'Highlight as "Most popular"', 'check']] },
+  ] },
+  { id: 'faq', label: 'FAQ', icon: CircleHelp, view: '/faq', groups: [
+    { title: 'Questions & answers', hint: 'Questions with the same topic are shown together. New topic = type a new name.', list: 'faqs', itemName: 'question', max: 100,
+      item: [['group', 'Topic (e.g. GST)'], ['title', 'Question'], ['text', 'Answer', 'textarea']] },
+  ] },
   { id: 'contact', label: 'Contact & social', icon: Phone, view: '/contact', groups: [
     { title: 'Contact & WhatsApp', fields: [['phone', 'Phone number'], ['whatsapp', 'WhatsApp number (with country code, e.g. 919876543210)'], ['email', 'Email'], ['office_hours', 'Office hours'], ['address', 'Office address', 'textarea'], ['map_query', 'Google Maps location (address or "lat,lng")']] },
     { title: 'Social links', hint: 'Icons without a link are hidden.', fields: [['facebook', 'Facebook URL'], ['instagram', 'Instagram URL'], ['linkedin', 'LinkedIn URL']] },
@@ -38,7 +48,7 @@ const TABS = [
 ];
 
 export default function Content() {
-  const { content, loading, reload } = useSite();
+  const { content, services, loading, reload } = useSite();
   const [form, setForm] = useState(content);
   const [changed, setChanged] = useState({});
   const [tab, setTab] = useState(TABS[0].id);
@@ -85,7 +95,7 @@ export default function Content() {
                   : <input className="input" value={form[key] || ''} onChange={(e) => set(key, e.target.value)} />}
               </Field>
             ))}
-            {g.list && <ListEditor items={getList(form, g.list)} onChange={(items) => set(g.list, JSON.stringify(items))} fields={g.item} itemName={g.itemName} max={g.max} />}
+            {g.list && <ListEditor items={getList(form, g.list)} onChange={(items) => set(g.list, JSON.stringify(items))} fields={typeof g.item === 'function' ? g.item(form, services) : g.item} itemName={g.itemName} max={g.max} />}
           </div>
         ))}
       </div>

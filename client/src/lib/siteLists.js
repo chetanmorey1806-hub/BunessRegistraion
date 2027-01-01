@@ -1,6 +1,8 @@
 import {
   ShieldCheck, IndianRupee, Clock, Headphones, MessagesSquare, FileCheck2, Rocket, CheckCircle2, BadgeCheck, TrendingUp, Award, Handshake, Timer, Wallet, Users, Star,
 } from 'lucide-react';
+import { PACKAGE_GROUPS } from './packages';
+import { FAQ_GROUPS } from './faqs';
 
 export const LIST_ICONS = {
   ShieldCheck, IndianRupee, Clock, Headphones, MessagesSquare, FileCheck2, Rocket, CheckCircle2, BadgeCheck, TrendingUp, Award, Handshake, Timer, Wallet, Users, Star,
@@ -12,6 +14,13 @@ export const listIcon = (name) => LIST_ICONS[name] || CheckCircle2;
  * in site_content under its key. The items here show until the section is saved for the first time.
  */
 export const DEFAULT_LISTS = {
+  // Pricing page: package types (tabs) and their plans. A plan belongs to the type named in `group`.
+  pricing_groups: PACKAGE_GROUPS.map((g) => ({ title: g.label, service: g.service, text: g.note })),
+  pricing_plans: PACKAGE_GROUPS.flatMap((g) => g.plans.map((p) => ({
+    group: g.label, title: p.name, text: p.tagline, price: p.price, period: p.period || '', points: p.features.join('\n'), popular: !!p.popular,
+  }))),
+  // FAQ page: `group` is the topic, `title` the question, `text` the answer.
+  faqs: FAQ_GROUPS.flatMap((g) => g.items.map((f) => ({ group: g.label, title: f.q, text: f.a }))),
   hero_slides: [
     { image: '/images/slide-tax.jpg', icon: 'IndianRupee', eyebrow: 'GST & Income Tax', title: 'Stress-free GST & tax filing, every month', text: 'GST registration, monthly returns, TDS and ITR filing handled by qualified accountants — with reminders before every due date.', points: 'GSTR-1 & 3B on time\nITC reconciliation\nITR for all\nNotice support', button: 'Get GST Registration', link: '/services/gst-registration', button2: 'All tax services', link2: '/services' },
     { image: '/images/slide-experts.jpg', icon: 'Award', eyebrow: 'Compliance Experts', title: 'A team of CAs & CSs on your side', text: 'ROC annual filings, accounting, trademark and licences — one expert team keeps your business compliant all year round.', points: 'ROC & MCA filings\nBookkeeping & payroll\nTrademark & IP\nDedicated manager', button: 'Meet Our Experts', link: '/about', button2: 'Talk to us', link2: '/contact' },

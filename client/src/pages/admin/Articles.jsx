@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Plus, Pencil, Trash2, ExternalLink, Star, Eye, Bold, Heading2, List, Link2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, ExternalLink, Star, Eye, Bold, Heading2, List, Link2, ImagePlus } from 'lucide-react';
 import { api, errMsg } from '../../lib/api';
 import { useFetch } from '../../lib/useFetch';
 import { PageHeader, PageLoader, Modal, Field, Spinner, Empty } from '../../components/ui';
 import Filters from '../../components/Filters';
+import { uploadSiteImage } from '../../components/ListEditor';
 import { ARTICLE_CATEGORIES, ArticleBody, articleDate, articleImage, categoryTone } from '../../lib/articles';
 
 const IMAGES = ['banner-startup', 'slide-tax', 'banner-analytics', 'banner-workspace', 'banner-professional', 'cat-compliance', 'cat-licenses', 'banner-city', 'slide-registration', 'slide-experts', 'consultation', 'office', 'about-team', 'services-hero', 'gallery-1', 'gallery-2', 'gallery-3'].map((n) => `/images/${n}.jpg`);
@@ -20,6 +21,14 @@ function ArticleForm({ article, onClose, onSaved }) {
   const [tab, setTab] = useState('write');
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const [coverBusy, setCoverBusy] = useState(false);
+  const uploadCover = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    setCoverBusy(true);
+    try { const url = await uploadSiteImage(file); setForm((f) => ({ ...f, cover_image: url })); } catch (err) { toast.error(errMsg(err)); } finally { setCoverBusy(false); }
+  };
   const words = form.content.trim() ? form.content.trim().split(/\s+/).length : 0;
 
   // Toolbar: wrap the selection or insert a line prefix in the textarea
@@ -89,7 +98,13 @@ function ArticleForm({ article, onClose, onSaved }) {
                 </button>
               ))}
             </div>
-            <input className="input mt-2 text-xs" value={form.cover_image} onChange={set('cover_image')} placeholder="or paste an image link" />
+            <div className="mt-2 flex gap-2">
+              <label className={`btn-outline btn-sm shrink-0 cursor-pointer ${coverBusy ? 'pointer-events-none opacity-60' : ''}`}>
+                {coverBusy ? <Spinner className="h-4 w-4" /> : <ImagePlus className="h-4 w-4" />} Upload
+                <input type="file" accept=".jpg,.jpeg,.png,.webp" className="hidden" onChange={uploadCover} />
+              </label>
+              <input className="input text-xs" value={form.cover_image} onChange={set('cover_image')} placeholder="or paste an image link" aria-label="Cover image link" />
+            </div>
           </div>
           <Field label="Category">
             <input className="input" list="article-cats" value={form.category} onChange={set('category')} required />

@@ -4,12 +4,22 @@ import { ChevronDown, Search, MessageCircleQuestion } from 'lucide-react';
 import { Seo } from '../components/ui';
 import PageHero from '../components/PageHero';
 import { reveal } from '../components/motion';
-import { FAQ_GROUPS } from '../lib/faqs';
+import { getList } from '../lib/siteLists';
 import { useSite, whatsappLink } from '../context/SiteContext';
 import { T } from '../lib/i18n';
 
 export default function Faq() {
   const { content } = useSite();
+  // Topics in the order they first appear in Admin → Website Content → FAQ.
+  const FAQ_GROUPS = useMemo(() => {
+    const map = new Map();
+    getList(content, 'faqs').filter((f) => f.title && f.text).forEach((f) => {
+      const label = f.group || 'General';
+      if (!map.has(label)) map.set(label, { id: `t${map.size}`, label, items: [] });
+      map.get(label).items.push({ q: f.title, a: f.text });
+    });
+    return [...map.values()];
+  }, [content]);
   const [tab, setTab] = useState('all');
   const [term, setTerm] = useState('');
   const [open, setOpen] = useState(null);
@@ -18,7 +28,7 @@ export default function Faq() {
     return FAQ_GROUPS.filter((g) => tab === 'all' || g.id === tab)
       .map((g) => ({ ...g, items: g.items.filter((f) => !t || `${f.q} ${f.a}`.toLowerCase().includes(t)) }))
       .filter((g) => g.items.length);
-  }, [tab, term]);
+  }, [tab, term, FAQ_GROUPS]);
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'FAQPage',
     mainEntity: FAQ_GROUPS.flatMap((g) => g.items).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),

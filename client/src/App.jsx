@@ -7,7 +7,7 @@ import WhatsAppButton from './components/WhatsAppButton';
 import MobileTabBar from './components/MobileTabBar';
 import ResponsiveTables from './components/ResponsiveTables';
 import { PageLoader } from './components/ui';
-import { RevealObserver, ScrollProgress, CursorFx } from './components/motion';
+import { RevealObserver } from './components/motion';
 import { BackToTop, Ripples } from './components/Effects';
 import { useAuth } from './context/AuthContext';
 
@@ -63,6 +63,7 @@ const AdminEnquiries = lazy(() => import('./pages/admin/Enquiries'));
 const AdminPartnerEnquiries = lazy(() => import('./pages/admin/PartnerEnquiries'));
 const AdminServices = lazy(() => import('./pages/admin/Services'));
 const AdminContent = lazy(() => import('./pages/admin/Content'));
+const AdminImages = lazy(() => import('./pages/admin/Images'));
 const AdminReports = lazy(() => import('./pages/admin/Reports'));
 const AdminSettings = lazy(() => import('./pages/admin/Settings'));
 const AdminWhatsAppWallet = lazy(() => import('./pages/admin/WhatsAppWallet'));
@@ -91,9 +92,7 @@ function PublicLayout() {
   usePageViews(pathname);
   return (
     <>
-      <ScrollProgress />
       <RevealObserver />
-      <CursorFx />
       <Navbar />
       <main key={pathname} className="page-in"><ErrorBoundary><Outlet /></ErrorBoundary></main>
       <div className="pb-tabbar bg-[#140f36]"><Footer /></div>
@@ -180,6 +179,7 @@ export default function App() {
             <Route path="partner-enquiries" element={<AdminPartnerEnquiries />} />
             <Route path="services" element={<AdminServices />} />
             <Route path="content" element={<AdminContent />} />
+            <Route path="images" element={<AdminImages />} />
             <Route path="reports" element={<AdminReports />} />
             <Route path="settings" element={<AdminSettings />} />
             <Route path="whatsapp" element={<AdminWhatsAppWallet />} />

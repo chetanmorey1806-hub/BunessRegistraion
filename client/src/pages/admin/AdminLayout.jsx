@@ -1,4 +1,4 @@
-import { LayoutDashboard, UsersRound, UserPlus, ClipboardList, Inbox, LifeBuoy, Layers, FileEdit, BarChart3, Settings, Wallet, MessageSquareText, Newspaper, Contact } from 'lucide-react';
+import { LayoutDashboard, UsersRound, UserPlus, ClipboardList, Inbox, LifeBuoy, Layers, FileEdit, BarChart3, Settings, Wallet, MessageSquareText, Newspaper, Contact, Images } from 'lucide-react';
 import DashboardLayout from '../../components/DashboardLayout';
 import WalletPill from '../../components/WalletPill';
 
@@ -15,6 +15,7 @@ const NAV = [
   { group: 'Website', to: '/admin/services', label: 'Services', icon: Layers },
   { to: '/admin/articles', label: 'Articles', icon: Newspaper },
   { to: '/admin/content', label: 'Website Content', icon: FileEdit },
+  { to: '/admin/images', label: 'Images', icon: Images },
   { group: 'More', to: '/admin/reports', label: 'Reports', icon: BarChart3 },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];

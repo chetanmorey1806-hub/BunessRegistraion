@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Plus, Pencil, Trash2, ExternalLink } from 'lucide-react';
+import { Plus, Pencil, Trash2, ExternalLink, Search } from 'lucide-react';
 import { api, errMsg } from '../../lib/api';
 import { useFetch } from '../../lib/useFetch';
 import { useSite } from '../../context/SiteContext';
-import { PageHeader, PageLoader, Modal, Field, Spinner } from '../../components/ui';
+import { PageHeader, PageLoader, Modal, Field, Spinner, Empty } from '../../components/ui';
 import { ICONS, iconFor, inr } from '../../lib/utils';
 import { CATEGORIES } from '../../lib/categories';
 
@@ -16,6 +16,9 @@ export default function Services() {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
+  const [term, setTerm] = useState('');
+  const [cat, setCat] = useState('');
+  const rows = data.filter((s) => (!cat || s.category === cat) && (!term || `${s.title} ${s.slug}`.toLowerCase().includes(term.toLowerCase())));
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
   const openForm = (s) => {
@@ -45,10 +48,17 @@ export default function Services() {
   return (
     <>
       <PageHeader title="Services" subtitle="Manage the services shown on the website." actions={<button onClick={() => openForm()} className="btn-primary"><Plus className="h-4 w-4" /> Add service</button>} />
-      {loading ? <PageLoader /> : (
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row">
+        <label className="has-icon block flex-1"><Search className="field-icon" aria-hidden="true" /><input className="input" placeholder="Search services…" value={term} onChange={(e) => setTerm(e.target.value)} aria-label="Search services" /></label>
+        <select className="input sm:w-80" value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Category">
+          <option value="">All categories ({data.length})</option>
+          {CATEGORIES.map((c) => <option key={c} value={c}>{c} ({data.filter((s) => s.category === c).length})</option>)}
+        </select>
+      </div>
+      {loading ? <PageLoader /> : !rows.length ? <Empty title="No services match" text="Try another search or category." /> : (
         <div className="table-wrap"><table className="table">
           <thead><tr><th>Service</th><th>Category</th><th>Price from</th><th>Order</th><th>Visible</th><th /></tr></thead>
-          <tbody>{data.map((s) => {
+          <tbody>{rows.map((s) => {
             const Icon = iconFor(s.icon);
             return (
               <tr key={s.id}>

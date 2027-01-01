@@ -5,6 +5,14 @@ import { api, errMsg } from '../lib/api';
 import { LIST_ICONS, listIcon } from '../lib/siteLists';
 import { Field, Spinner } from './ui';
 
+/** Uploads one photo for the public website and returns its address. */
+export async function uploadSiteImage(file) {
+  const fd = new FormData();
+  fd.append('image', file);
+  const { data } = await api.post('/admin/images', fd);
+  return `${api.defaults.baseURL}/images/${data.name}`;
+}
+
 /** Photo with preview and upload. The value is the image address. */
 export function ImageField({ label, value, onChange }) {
   const ref = useRef(null);
@@ -13,12 +21,9 @@ export function ImageField({ label, value, onChange }) {
     const file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
-    const fd = new FormData();
-    fd.append('image', file);
     setBusy(true);
     try {
-      const { data } = await api.post('/admin/images', fd);
-      onChange(`${api.defaults.baseURL}/images/${data.name}`);
+      onChange(await uploadSiteImage(file));
     } catch (err) { toast.error(errMsg(err)); } finally { setBusy(false); }
   };
   return (
@@ -50,7 +55,10 @@ function IconField({ label, value, onChange }) {
   );
 }
 
-/** Add / edit / reorder / delete repeating items. fields: [key, label, type] with type text | textarea | image | icon. */
+/**
+ * Add / edit / reorder / delete repeating items.
+ * fields: [key, label, type, options] with type text | textarea | number | image | icon | check | select (options = list of choices).
+ */
 export default function ListEditor({ items, onChange, fields, itemName = 'item', max = 12 }) {
   const [open, setOpen] = useState(-1);
   const update = (i, key, v) => onChange(items.map((x, j) => (j === i ? { ...x, [key]: v } : x)));
@@ -84,11 +92,13 @@ export default function ListEditor({ items, onChange, fields, itemName = 'item',
             </div>
             {open === i && (
               <div className="animate-fade-in space-y-4 border-t border-slate-100 p-4">
-                {fields.map(([key, label, type]) => {
+                {fields.map(([key, label, type, options]) => {
+                  if (type === 'check') return <label key={key} className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" className="h-4 w-4 accent-brand-600" checked={item[key] === true || item[key] === 'yes'} onChange={(e) => update(i, key, e.target.checked)} /> {label}</label>;
+                  if (type === 'select') return <Field key={key} label={label}><select className="input" value={item[key] || ''} onChange={(e) => update(i, key, e.target.value)}><option value="">Choose…</option>{(options || []).map((o) => <option key={o}>{o}</option>)}</select></Field>;
                   if (type === 'image') return <ImageField key={key} label={label} value={item[key]} onChange={(v) => update(i, key, v)} />;
                   if (type === 'icon') return <IconField key={key} label={label} value={item[key]} onChange={(v) => update(i, key, v)} />;
-                  const props = { className: `input ${type === 'textarea' ? 'min-h-24' : ''}`, value: item[key] || '', onChange: (e) => update(i, key, e.target.value) };
-                  return <Field key={key} label={label}>{type === 'textarea' ? <textarea {...props} /> : <input {...props} />}</Field>;
+                  const props = { className: `input ${type === 'textarea' ? 'min-h-24' : ''}`, value: item[key] ?? '', onChange: (e) => update(i, key, e.target.value) };
+                  return <Field key={key} label={label}>{type === 'textarea' ? <textarea {...props} /> : <input {...props} type={type === 'number' ? 'number' : 'text'} min={type === 'number' ? 0 : undefined} />}</Field>;
                 })}
               </div>
             )}
